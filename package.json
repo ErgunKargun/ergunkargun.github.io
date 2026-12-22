@@ -1,0 +1,32 @@
+{
+  "name": "ergunkargun.github.io",
+  "description": "Personal website and bilingual resume of Ergün Kargün",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro check && astro build && node scripts/documents.ts",
+    "preview": "node scripts/serve.ts",
+    "test": "playwright test",
+    "brand": "node scripts/brand.ts"
+  },
+  "dependencies": {
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.19.0",
+    "sharp": "0.35.6",
+    "typescript": "^6.0.2",
+    "unpdf": "2.2.3"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}
