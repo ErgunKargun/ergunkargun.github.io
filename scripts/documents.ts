@@ -87,7 +87,9 @@ async function drawSocialImage(browser: Browser, locale: Locale) {
 }
 
 const server = await serve();
-const browser = await chromium.launch();
+// Letters keep their true widths this way. Otherwise every computer rounds them a little
+// differently, and the lines of the resume break in other places.
+const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
 try {
   await Promise.all(
     localeCodes.flatMap((locale) => [printResume(browser, server.url, locale), drawSocialImage(browser, locale)]),

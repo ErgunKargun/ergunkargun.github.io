@@ -107,7 +107,8 @@ for (const locale of localeCodes) {
         for (const item of items) if ('str' in item) text += item.str + (item.hasEOL ? '\n' : '');
         text += '\n';
       }
-      expectInOrder(plain(text), resume);
+      // A line may end after the hyphen of a word like "AI-assisted".
+      expectInOrder(plain(text.replaceAll('-\n', '-')), resume);
       // No characters without a meaning: replacement characters, private use, controls.
       expect(text).not.toMatch(/[\uFFFD\uE000-\uF8FF\u0000-\u0009\u000B-\u001F]/);
     });
