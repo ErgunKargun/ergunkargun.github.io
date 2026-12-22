@@ -22,7 +22,7 @@ export const profile = {
   /** Shown as "Last updated" next to the resume. Change it when the content changes. */
   updated: '2026-12-22',
   links: {
-    linkedin: 'https://www.linkedin.com/in/ergunkargun/',
+    linkedin: 'https://www.linkedin.com/in/ergunkargun',
     github: 'https://github.com/ErgunKargun',
   },
 } as const;
