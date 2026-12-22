@@ -24,9 +24,9 @@ const { about } = getUi(resume.locale);
       alt={about.portraitAlt}
       formats={['avif']}
       fallbackFormat="jpg"
-      widths={[400, 640, 900]}
+      widths={[400, 680, 960]}
       sizes="(min-width: 60rem) 26rem, (min-width: 40rem) 40vw, 90vw"
-      quality={70}
+      quality={55}
       loading="lazy"
     />
   </div>
@@ -64,7 +64,7 @@ const { about } = getUi(resume.locale);
     font: 400 var(--text-statement) / 1.16 var(--serif-display);
     letter-spacing: -0.022em;
     max-width: 24em;
-    text-wrap: pretty;
+    text-wrap: balance;
   }
 
   .opening h2,

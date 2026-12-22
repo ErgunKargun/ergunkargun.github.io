@@ -2,11 +2,12 @@ import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createGzip } from 'node:zlib';
 
 /**
  * A small static server that behaves like GitHub Pages: folders serve their index.html,
- * unknown addresses get 404.html. The build uses it to print the PDFs, and the tests use
- * it to check exactly the files that will be published.
+ * unknown addresses get 404.html, text is compressed. The build uses it to print the
+ * PDFs, and the tests use it to check exactly the files that will be published.
  */
 
 const types: Record<string, string> = {
@@ -26,6 +27,7 @@ const types: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.xml': 'application/xml',
 };
+const isText = (type: string) => /^text|json|xml/.test(type);
 
 const root = join(import.meta.dirname, '../dist');
 
@@ -48,8 +50,16 @@ export async function serve(port = 0) {
       // A malformed address is simply not found.
     }
     const found = file ?? join(root, '404.html');
-    response.writeHead(file ? 200 : 404, { 'Content-Type': types[extname(found)] ?? 'application/octet-stream' });
-    createReadStream(found).pipe(response);
+    const type = types[extname(found)] ?? 'application/octet-stream';
+    const zip = isText(type) && /gzip/.test(request.headers['accept-encoding'] ?? '');
+    response.writeHead(file ? 200 : 404, {
+      'Content-Type': type,
+      'Cache-Control': 'max-age=600',
+      ...(zip ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
+    });
+    const content = createReadStream(found);
+    if (zip) content.pipe(createGzip()).pipe(response);
+    else content.pipe(response);
   });
   await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));
   const address = server.address();

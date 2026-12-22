@@ -92,7 +92,7 @@ export const en = {
 
   skills: {
     title: 'Skills',
-    legend: 'Darker names come from the roles above. The rest I have worked with along the way.',
+    legend: 'The names that stand out come from the roles above. The rest I have worked with along the way.',
   },
 
   projects: {

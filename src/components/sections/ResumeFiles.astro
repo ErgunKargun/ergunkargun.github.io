@@ -192,16 +192,16 @@ const editions = localeCodes.map((code) => ({
     color: var(--ink-soft);
   }
 
-  /* The sheet rises from the bottom edge of the section, which cuts it off. */
+  /* The sheet rises from the bottom edge of the section, which cuts it off. The frame is
+     a little less high than the picture, so that it always does. */
   .sheets {
     order: 1;
-    height: clamp(20rem, 90vw, 34rem);
+    align-self: end;
+    aspect-ratio: 794 / 860;
   }
 
   .sheet {
     display: block;
-    max-width: 34rem;
-    margin-inline: auto;
     border: 1px solid var(--line);
     background: #fffdf9;
     transition: translate 0.5s var(--ease);
@@ -232,24 +232,39 @@ const editions = localeCodes.map((code) => ({
     }
   }
 
-  @media (min-width: 60rem) {
+  @media (min-width: 48rem) {
     .grid {
-      grid-template-columns: 7fr 5fr;
+      grid-template-columns: 1fr 1fr;
       column-gap: calc(2 * var(--gap));
     }
 
     .sheets {
       order: 0;
-      height: 40rem;
-    }
-
-    .sheet {
-      max-width: 38rem;
-      margin-inline: 0;
     }
 
     .text {
       padding-bottom: var(--section);
+    }
+
+    .actions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: 7fr 5fr;
+    }
+
+    .sheets {
+      width: 100%;
+      max-width: 38rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .actions {
+      grid-template-columns: repeat(2, minmax(0, max-content));
     }
   }
 </style>

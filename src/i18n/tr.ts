@@ -89,7 +89,7 @@ export const tr: UiText = {
 
   skills: {
     title: 'Yetkinlikler',
-    legend: 'Koyu yazılanlar yukarıdaki görevlerden. Diğerleriyle de yol boyunca çalıştım.',
+    legend: 'Öne çıkanlar yukarıdaki görevlerden. Diğerleriyle de yol boyunca çalıştım.',
   },
 
   projects: {

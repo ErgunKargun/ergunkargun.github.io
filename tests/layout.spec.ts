@@ -25,7 +25,9 @@ function findProblems() {
     if (!element.checkVisibility({ visibilityProperty: true })) continue;
     const range = document.createRange();
     range.selectNodeContents(walker.currentNode);
-    for (const { top, height, left, right, width } of range.getClientRects()) {
+    const lines = range.getClientRects();
+    if (element.matches('.button') && lines.length > 1) problems.add(`label on two lines: ${label(element)}`);
+    for (const { top, height, left, right, width } of lines) {
       if (width < 1) continue;
       if (left < -1 || right > screen + 1) problems.add(`outside the screen: ${label(element)}`);
       // The middle of the line: ascenders and descenders may reach into the next one.

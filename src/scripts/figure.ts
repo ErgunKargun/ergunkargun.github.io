@@ -5,7 +5,7 @@ import { closest, reducedMotion } from './shared.ts';
  * the pointer pushes it aside, the spring brings it back. Every row has a spring of its
  * own, so they arrive at different moments but always end up in the same picture.
  *
- * Nothing runs while the drawing is at rest.
+ * Nothing runs while the drawing is at rest, and nothing is prepared before it is touched.
  */
 
 interface Dash {
@@ -25,22 +25,18 @@ const push = { distance: 150, width: 130, height: 58 };
 /** Set while a figure is on the page; used by the button below it. */
 let scatter = () => {};
 
-export function setUpFigure() {
-  scatter = () => {};
-  const figure = document.querySelector<SVGSVGElement>('[data-figure]');
-  const surface = figure?.closest('section');
-  if (!figure || !surface || reducedMotion.matches) return;
-
-  const rows = [...figure.querySelectorAll('.row')].map((row) => {
+/** Every dash is a path like "M70 10.5h83": start, height and width. */
+function readRows(figure: SVGSVGElement) {
+  return [...figure.querySelectorAll('.row')].map((row) => {
     const stiffness = 45 + Math.random() * 110;
     // A little under critical damping: they overshoot once, then stay.
     const damping = 2 * Math.sqrt(stiffness) * 0.42;
     return [...row.querySelectorAll('path')].map((element): Dash => {
-      const box = element.getBBox();
+      const [x = 0, y = 0, width = 0] = element.getAttribute('d')!.match(/[\d.]+/g)!.map(Number);
       return {
         element,
-        x: box.x + box.width / 2,
-        y: box.y,
+        x: x + width / 2,
+        y,
         stiffness: stiffness * (0.9 + Math.random() * 0.2),
         damping,
         offset: 0,
@@ -48,8 +44,16 @@ export function setUpFigure() {
       };
     });
   });
-  const dashes = rows.flat();
+}
 
+export function setUpFigure() {
+  scatter = () => {};
+  const figure = document.querySelector<SVGSVGElement>('[data-figure]');
+  const surface = figure?.closest('section');
+  if (!figure || !surface || reducedMotion.matches) return;
+
+  let rows: Dash[][] = [];
+  let dashes: Dash[] = [];
   let pointer: DOMPoint | null = null;
   let frame = 0;
   let previous = 0;
@@ -84,6 +88,10 @@ export function setUpFigure() {
 
   const wake = () => {
     if (frame) return;
+    if (rows.length === 0) {
+      rows = readRows(figure);
+      dashes = rows.flat();
+    }
     previous = performance.now();
     frame = requestAnimationFrame(step);
   };
@@ -107,12 +115,12 @@ export function setUpFigure() {
   });
 
   scatter = () => {
+    wake();
     for (const row of rows) {
       // Mostly to the right: to the left is the headline.
       const kick = Math.random() < 0.25 ? -900 * Math.random() : 700 + Math.random() * 3200;
       for (const dash of row) dash.velocity += kick * (0.7 + Math.random() * 0.6);
     }
-    wake();
   };
 }
 
