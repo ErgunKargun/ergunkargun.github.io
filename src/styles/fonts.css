@@ -1,0 +1,62 @@
+/*
+ * All fonts are served from this site. They are cut down to the characters that
+ * English and Turkish need; see src/assets/fonts/README.md for how they were made.
+ *
+ * Each "Fallback" face is a system font stretched to the proportions of the web font,
+ * so nothing moves when the web font arrives.
+ */
+
+@font-face {
+  font-family: 'Newsreader Display';
+  src: url('../assets/fonts/newsreader-display.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader Display Fallback';
+  src: local('Times New Roman'), local('Liberation Serif'), local('Tinos');
+  size-adjust: 108.8%;
+  ascent-override: 67.6%;
+  descent-override: 24.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Newsreader Text';
+  src: url('../assets/fonts/newsreader-text.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader Text Fallback';
+  src: local('Times New Roman'), local('Liberation Serif'), local('Tinos');
+  size-adjust: 101.5%;
+  ascent-override: 72.4%;
+  descent-override: 26.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Geist';
+  src: url('../assets/fonts/geist.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 103.3%;
+  ascent-override: 97.3%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../assets/fonts/geist-mono.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}

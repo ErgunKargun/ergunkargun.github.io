@@ -1,0 +1,70 @@
+/*
+ * Design tokens. Every colour is written once with both of its values:
+ *
+ *   light-dark(<light theme>, <dark theme>)
+ *
+ * Which one applies follows `color-scheme`. A part of the page can switch theme on its
+ * own by setting `color-scheme` (the AI section does this).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* 1 in the dark theme. For things that are not colours, such as the theme icon. */
+  --dark: 0;
+
+  --bg: light-dark(#f8f6f0, #191918);
+  --bg-soft: light-dark(#f1eee6, #222220);
+  --surface: light-dark(#fffcf7, #2b2a27);
+  --ink: light-dark(#242320, #f5f1e8);
+  --ink-soft: light-dark(#68645d, #b8b2a8);
+  --line: light-dark(#e0d8cb, #3b3935);
+  --line-strong: light-dark(#c9bfae, #57534c);
+
+  /* For shapes and large type. */
+  --accent: light-dark(#c96442, #e58b6a);
+  /* The same colour, darkened where needed to be readable as small text. */
+  --accent-text: light-dark(#a5492a, #e58b6a);
+
+  /* The contact section. */
+  --clay: light-dark(#b5532f, #8f4224);
+  --clay-shape: light-dark(#c96442, #a65231);
+  --on-clay: #fff8f0;
+
+  --serif-display: 'Newsreader Display', 'Newsreader Display Fallback', Georgia, serif;
+  --serif: 'Newsreader Text', 'Newsreader Text Fallback', Georgia, serif;
+  --sans: 'Geist', 'Geist Fallback', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+
+  --text-small: 0.875rem;
+  --text-note: 0.9375rem;
+  --text-body: 1.0625rem;
+  --text-large: 1.25rem;
+  --text-lead: clamp(1.3125rem, 1.09rem + 0.92vw, 1.6875rem);
+  --text-statement: clamp(1.75rem, 1.25rem + 2.1vw, 3.125rem);
+  --text-title: clamp(2.625rem, 1.75rem + 3.4vw, 4.75rem);
+
+  --header: 4.25rem;
+  --gutter: clamp(1.25rem, 4.5vw, 4.5rem);
+  --section: clamp(5rem, 3rem + 7.5vw, 10rem);
+  --gap: clamp(1.25rem, 2vw, 2rem);
+
+  /* Settles quickly, without a bounce. */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --dark: 1;
+  }
+}
+
+/* Set once a visitor has chosen a theme. Until then the system setting applies. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --dark: 1;
+}
