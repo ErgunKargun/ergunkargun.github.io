@@ -28,7 +28,7 @@ export const profile = {
 } as const;
 
 /** AI tools I actually use. Add one only once that is true. */
-export const aiTools = ['Claude', 'Claude Code'] as const;
+export const aiTools = ['Claude', 'Claude Code', 'GitHub Copilot', 'ChatGPT Codex', 'Google Antigravity'] as const;
 
 /**
  * Words inside the skill lists that are translated. Every language supplies its own

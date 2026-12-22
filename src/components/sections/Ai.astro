@@ -42,7 +42,11 @@ const { ai } = getUi(resume.locale);
     <p class="principle">{resume.ai.principle}</p>
     <dl>
       <dt>{ai.tools}</dt>
-      <dd>{resume.ai.tools.join(', ')}</dd>
+      {
+        resume.ai.tools.map((tool) => (
+          <dd>{tool}</dd>
+        ))
+      }
     </dl>
   </div>
 </section>
