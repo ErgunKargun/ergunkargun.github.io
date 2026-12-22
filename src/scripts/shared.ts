@@ -24,6 +24,9 @@ export function announce(message = '') {
   if (status) status.textContent = message;
 }
 
+/** Resolves after the browser has drawn the page once more. */
+const nextPaint = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+
 let fade: ViewTransition | undefined;
 let changed = -Infinity;
 
@@ -35,8 +38,12 @@ export async function crossFade(change: () => void) {
 
   if (quick || reducedMotion.matches || !('startViewTransition' in document)) {
     // Never one fade on top of another: a second change right after the first is instant.
-    fade?.skipTransition();
-    await fade?.updateCallbackDone;
+    if (fade) {
+      fade.skipTransition();
+      await fade.updateCallbackDone;
+      // Firefox would repeat a scroll that was made during the fade.
+      await nextPaint();
+    }
     change();
   } else {
     fade = document.startViewTransition(change);
