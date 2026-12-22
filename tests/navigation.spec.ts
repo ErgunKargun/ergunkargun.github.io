@@ -1,6 +1,7 @@
 import { profile } from '../src/data/facts.ts';
 import { getUi } from '../src/i18n/index.ts';
-import { localeCodes } from '../src/i18n/locales.ts';
+import { localeCodes, locales } from '../src/i18n/locales.ts';
+import { resumeFileName, resumePath } from '../src/lib/paths.ts';
 import { expect, languageLink, test } from './support.ts';
 
 const sections = ['about', 'experience', 'skills', 'projects', 'resume', 'contact'] as const;
@@ -18,7 +19,7 @@ for (const locale of localeCodes) {
   });
 
   test(`${locale}: the navigation of the resume page leads back to the sections`, async ({ page }) => {
-    await page.goto(locale === 'en' ? '/en/resume/' : '/tr/ozgecmis/');
+    await page.goto(resumePath(locale));
     await page.locator('header nav').getByRole('link', { name: getUi(locale).nav.projects, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/#projects$`));
     await expect(page.locator('#projects h2')).toBeInViewport();
@@ -74,19 +75,16 @@ test('the way back to the top', async ({ page }) => {
 });
 
 test.describe('download menu', () => {
-  test('offers all four files, and closes with Escape or a click elsewhere', async ({ page }) => {
+  test('offers every file, and closes with Escape or a click elsewhere', async ({ page }) => {
     await page.goto('/en/');
     const menu = page.locator('.hero details');
     const button = menu.locator('summary');
 
     await button.focus();
     await page.keyboard.press('Enter');
-    await expect(menu.getByRole('link')).toHaveText([
-      /English\s*—\s*PDF/,
-      /English\s*—\s*Markdown/,
-      /Türkçe\s*—\s*PDF/,
-      /Türkçe\s*—\s*Markdown/,
-    ]);
+    await expect(menu.getByRole('link')).toHaveText(
+      localeCodes.flatMap((code) => ['PDF', 'Markdown'].map((format) => new RegExp(`${locales[code].name}\\s*—\\s*${format}`))),
+    );
     await page.keyboard.press('Escape');
     await expect(menu).not.toHaveAttribute('open');
     await expect(button).toBeFocused();
@@ -97,15 +95,12 @@ test.describe('download menu', () => {
     await expect(menu).not.toHaveAttribute('open');
   });
 
-  for (const [locale, own] of [
-    ['en', 'Ergun-Kargun-Resume-EN.pdf'],
-    ['tr', 'Ergun-Kargun-CV-TR.pdf'],
-  ] as const) {
+  for (const locale of localeCodes) {
     test(`${locale}: the main button downloads the PDF in the language of the page`, async ({ page }) => {
       await page.goto(`/${locale}/`);
       const download = page.waitForEvent('download');
       await page.locator('.hero').getByRole('link', { name: getUi(locale).hero.download }).click();
-      expect((await download).suggestedFilename()).toBe(own);
+      expect((await download).suggestedFilename()).toBe(resumeFileName(locale, 'pdf'));
     });
   }
 

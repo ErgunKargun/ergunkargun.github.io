@@ -1,3 +1,5 @@
+import { localeCodes } from '../src/i18n/locales.ts';
+import { resumeFormats } from '../src/lib/paths.ts';
 import { expect, notFoundPages, pages, showEverything, test } from './support.ts';
 
 /**
@@ -83,7 +85,7 @@ for (const width of [320, 390, 768, 1280]) {
       const files = page.locator('main details ul');
       await page.locator('main summary').click();
       await expect(files).toBeInViewport({ ratio: 0.99 });
-      await expect(files.getByRole('link')).toHaveCount(4);
+      await expect(files.getByRole('link')).toHaveCount(localeCodes.length * resumeFormats.length);
 
       const menuButton = page.locator('[popovertarget="menu"]');
       if (await menuButton.isHidden()) return;
