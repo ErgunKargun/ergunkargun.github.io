@@ -4,19 +4,20 @@ import { compactLogo, logo } from '../lib/rows.ts';
 interface Props {
   /** Five rows instead of seven, for small sizes. */
   compact?: boolean;
-  /** Size of one grid unit in rem. Whole pixels keep the edges sharp. */
-  unit?: number;
 }
 
-const { compact = false, unit = 0.125 } = Astro.props;
+const { compact = false } = Astro.props;
 const drawing = compact ? compactLogo : logo;
 const middle = (drawing.rows.length - 1) / 2;
+
+/** The size of one grid unit can be set from outside. Whole pixels keep the edges sharp. */
+const size = (units: number) => `calc(${units} * var(--logo-unit, 0.125rem))`;
 ---
 
 <svg
   class="logo"
   viewBox={`0 0 ${drawing.width} ${drawing.height}`}
-  style={`width:${drawing.width * unit}rem;height:${drawing.height * unit}rem`}
+  style={`width:${size(drawing.width)};height:${size(drawing.height)}`}
   aria-hidden="true"
 >
   {

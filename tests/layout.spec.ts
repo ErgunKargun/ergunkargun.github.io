@@ -1,10 +1,11 @@
 import { localeCodes } from '../src/i18n/locales.ts';
-import { resumeFormats } from '../src/lib/paths.ts';
+import { resumeFormats, resumePath } from '../src/lib/paths.ts';
 import { expect, notFoundPages, pages, showEverything, test } from './support.ts';
 
 /**
  * Every page at every width the design was made for: nothing wider than the screen,
- * no text cut off or on top of other text, and controls large enough for a finger.
+ * no text or picture cut off, no text on top of other text, and controls large enough
+ * for a finger.
  */
 const widths = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920, 2560];
 
@@ -61,6 +62,13 @@ function findProblems() {
   for (const image of document.images) {
     if (image.checkVisibility() && image.naturalWidth === 0) problems.add(`missing picture: ${image.src}`);
   }
+
+  // The "<" beside the contact details runs off the edge on purpose; these must not.
+  for (const picture of document.querySelectorAll('img, .logo')) {
+    if (!picture.checkVisibility({ visibilityProperty: true })) continue;
+    const { left, right } = picture.getBoundingClientRect();
+    if (left < -1 || right > screen + 1) problems.add(`outside the screen: ${picture.outerHTML.slice(0, 60)}`);
+  }
   return [...problems];
 }
 
@@ -75,6 +83,25 @@ for (const width of widths) {
       expect(await page.evaluate(findProblems)).toEqual([]);
     });
   }
+}
+
+for (const { locale, name } of pages.filter(({ locale, path }) => path === resumePath(locale))) {
+  test(`${name}: no address is left alone on a second line`, async ({ page }) => {
+    await page.goto(resumePath(locale));
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [...widths, 639, 640, 820, 959, 960]) {
+      await page.setViewportSize({ width, height: 900 });
+      const { rows, lines } = await page.locator('.links').evaluate((list) => {
+        const tops = [...list.children].map((item) => Math.round(item.getBoundingClientRect().top));
+        return {
+          rows: [...new Set(tops)].map((top) => tops.filter((other) => other === top).length),
+          lines: Math.round(list.clientHeight / parseFloat(getComputedStyle(list).lineHeight)),
+        };
+      });
+      expect(new Set(rows).size, `${width} px: ${rows.join(' + ')}`).toBe(1);
+      expect(lines, `${width} px: lines of text in ${rows.length} rows`).toBe(rows.length);
+    }
+  });
 }
 
 for (const width of [320, 390, 768, 1280]) {
