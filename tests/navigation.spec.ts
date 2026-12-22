@@ -1,10 +1,14 @@
-import { profile } from '../src/data/facts.ts';
+import { profile, projects } from '../src/data/facts.ts';
 import { getUi } from '../src/i18n/index.ts';
 import { localeCodes, locales } from '../src/i18n/locales.ts';
 import { resumeFileName, resumePath } from '../src/lib/paths.ts';
 import { expect, languageLink, test } from './support.ts';
 
 const sections = ['about', 'experience', 'skills', 'projects', 'resume', 'contact'] as const;
+
+/** The only addresses outside this site that a page may link to. */
+const external: string[] = Object.values(profile.links);
+for (const project of projects) if ('repository' in project) external.push(project.repository);
 
 for (const locale of localeCodes) {
   test(`${locale}: the navigation leads to every section and marks it`, async ({ page }) => {
@@ -27,8 +31,7 @@ for (const locale of localeCodes) {
 
   test(`${locale}: LinkedIn and GitHub open safely in a new tab`, async ({ page }) => {
     await page.goto(`/${locale}/`);
-    const external = page.locator('a[href^="http"]');
-    const targets = await external.evaluateAll((links) =>
+    const targets = await page.locator('a[href^="http"]').evaluateAll((links) =>
       (links as HTMLAnchorElement[]).map(({ href, target, rel, textContent }) => ({ href, target, rel, textContent })),
     );
     expect(targets.length).toBeGreaterThan(5);
@@ -36,7 +39,7 @@ for (const locale of localeCodes) {
       expect(target, href).toBe('_blank');
       expect(rel, href).toContain('noopener');
       expect(textContent, href).toContain(getUi(locale).controls.newTab);
-      expect(href).toMatch(/^https:\/\/(www\.linkedin\.com\/in\/ergunkargun\/$|github\.com\/ErgunKargun)/);
+      expect(external).toContain(href);
     }
     for (const part of ['.hero', '#contact', 'footer', '#menu']) {
       await expect(page.locator(`${part} a[href="${profile.links.linkedin}"]`)).toHaveCount(1);
