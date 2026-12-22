@@ -3,16 +3,12 @@
  *
  *   light-dark(<light theme>, <dark theme>)
  *
- * Which one applies follows `color-scheme`. A part of the page can switch theme on its
- * own by setting `color-scheme` (the AI section does this).
+ * Which one applies follows `color-scheme`. A part of the page marked `data-night` is
+ * dark in both themes (the AI section is).
  */
 
-:root {
-  color-scheme: light dark;
-
-  /* 1 in the dark theme. For things that are not colours, such as the theme icon. */
-  --dark: 0;
-
+:root,
+[data-night] {
   --bg: light-dark(#f8f6f0, #191918);
   --bg-soft: light-dark(#f1eee6, #222220);
   --surface: light-dark(#fffcf7, #2b2a27);
@@ -30,6 +26,17 @@
   --clay: light-dark(#b5532f, #8f4224);
   --clay-shape: light-dark(#c96442, #a65231);
   --on-clay: #fff8f0;
+}
+
+[data-night] {
+  color-scheme: dark;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* 1 in the dark theme. For things that are not colours, such as the theme icon. */
+  --dark: 0;
 
   --serif-display: 'Newsreader Display', 'Newsreader Display Fallback', Georgia, serif;
   --serif: 'Newsreader Text', 'Newsreader Text Fallback', Georgia, serif;

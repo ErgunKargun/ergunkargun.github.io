@@ -19,7 +19,7 @@ import { serve } from './serve.ts';
  * Runs after `astro build` and adds the files that need a browser to make:
  *
  *   dist/resume/*.pdf            the resumes, printed from the online resume pages
- *   dist/resume/preview-*.avif   a picture of the first page, for the resume section
+ *   dist/resume/preview-*.webp   a picture of the first page, for the resume section
  *   dist/social-*.png            the image shown when a link to the site is shared
  */
 
@@ -46,7 +46,7 @@ async function printResume(browser: Browser, site: string, locale: Locale) {
   // Page margins only exist in the PDF, so the picture gets the same ones as padding.
   await tab.addStyleTag({ content: 'body{padding:15mm 17mm 14mm}' });
   const picture = await tab.screenshot({ clip: { x: 0, y: 0, ...resumePreviewSize } });
-  await sharp(picture).resize({ width: 1120 }).avif({ quality: 55 }).toFile(target(resumePreviewPath(locale)));
+  await sharp(picture).resize({ width: 1120 }).webp({ quality: 60, effort: 6 }).toFile(target(resumePreviewPath(locale)));
   await context.close();
 }
 

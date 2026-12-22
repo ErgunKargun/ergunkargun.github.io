@@ -15,7 +15,7 @@ export const resumeFilePath = (locale: Locale, format: ResumeFormat) => `/resume
 
 /** Picture of the upper part of the first PDF page, made by `scripts/documents.ts`. */
 export const resumePreviewSize = { width: 794, height: 924 };
-export const resumePreviewPath = (locale: Locale) => `/resume/preview-${locale}.avif`;
+export const resumePreviewPath = (locale: Locale) => `/resume/preview-${locale}.webp`;
 
 /** Image shown when a link to the site is shared, made by `scripts/documents.ts`. */
 export const socialImagePath = (locale: Locale) => `/social-${locale}.png`;

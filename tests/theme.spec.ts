@@ -1,4 +1,4 @@
-import { clickInPlace, expect, languageLink, test } from './support.ts';
+import { clickInPlace, expect, languageLink, pages, readPublished, test } from './support.ts';
 
 const paper = 'rgb(248, 246, 240)';
 const night = 'rgb(25, 25, 24)';
@@ -88,4 +88,13 @@ test('works when the browser blocks storage', async ({ page }) => {
   await expect(page.locator(background)).toHaveCSS('background-color', night);
   await languageLink(page, 'tr').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+});
+
+test('the styles are translated for browsers that are a few years old', async () => {
+  for (const { path } of pages) {
+    const html = (await readPublished(`${path}index.html`)).toString('utf8');
+    // Set by `cssTarget` in astro.config.mjs. Without it an older browser shows no colours.
+    expect(html).toContain('prefers-color-scheme:dark');
+    expect(html).not.toMatch(/light-dark\(|\(width ?[<>]=/);
+  }
 });

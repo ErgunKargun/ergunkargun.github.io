@@ -11,7 +11,7 @@ const { resume } = Astro.props;
 const { ai } = getUi(resume.locale);
 ---
 
-<section class="ai" id="ai" aria-labelledby="ai-title">
+<section class="ai" id="ai" data-night aria-labelledby="ai-title">
   <header class="wrap" data-reveal>
     <h2 class="section-title" id="ai-title">{ai.title}</h2>
     <p class="lead">{resume.ai.intro}</p>
@@ -50,9 +50,9 @@ const { ai } = getUi(resume.locale);
 <style>
   /* A dark band in both themes; in the dark theme it is a step lighter than the page. */
   .ai {
-    --band: color-mix(in srgb, #242422 calc(var(--dark) * 100%), #191918);
+    /* #191918 in the light theme, #242422 in the dark one. */
+    --band: rgb(calc(25 + var(--dark) * 11), calc(25 + var(--dark) * 11), calc(24 + var(--dark) * 10));
 
-    color-scheme: dark;
     padding-block: var(--section);
     background: var(--band);
     color: var(--ink);

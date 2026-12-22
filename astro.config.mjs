@@ -11,5 +11,12 @@ export default defineConfig({
     // The whole stylesheet is small; inlining it saves a render-blocking request.
     inlineStylesheets: 'always',
   },
+  vite: {
+    build: {
+      // The oldest browsers the styles are translated for, all from 2022. Newer CSS such
+      // as light-dark() and nesting is rewritten so that they understand it too.
+      cssTarget: ['chrome105', 'edge105', 'firefox105', 'ios15.4', 'safari15.4'],
+    },
+  },
   devToolbar: { enabled: false },
 });

@@ -253,6 +253,15 @@ const links = sections.map((id) => ({ id, label: nav[id], href: `${home ? '' : h
     }
   }
 
+  /* Browsers from before popovers (2023) do without this menu. It would lie open over
+     the page there, and all of its links lead to parts of this one page. */
+  @supports not selector(:popover-open) {
+    .menu,
+    .menu-button {
+      display: none;
+    }
+  }
+
   @media (max-width: 26rem) {
     .brand span {
       display: none;
