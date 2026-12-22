@@ -4,6 +4,7 @@ import { watchMenus } from './menus.ts';
 import { watchResumePicker } from './resume-picker.ts';
 import { setUpReveals } from './reveal.ts';
 import { setUpSectionLinks } from './sections.ts';
+import { watchClicksDuringFade } from './shared.ts';
 import { labelThemeButtons, watchTheme } from './theme.ts';
 
 /**
@@ -26,6 +27,7 @@ function setUpPage() {
 
 watchTheme();
 watchLanguage(setUpPage);
+watchClicksDuringFade();
 watchMenus();
 watchResumePicker();
 watchScatterButton();

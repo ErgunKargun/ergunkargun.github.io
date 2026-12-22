@@ -24,28 +24,39 @@ export function announce(message = '') {
   if (status) status.textContent = message;
 }
 
+let fade: ViewTransition | undefined;
+let changed = -Infinity;
+
 /** Runs a change of the page inside a cross-fade, where the browser can do that. */
 export async function crossFade(change: () => void) {
-  if (reducedMotion.matches || !('startViewTransition' in document)) {
+  const now = performance.now();
+  const quick = now - changed < 600;
+  changed = now;
+
+  if (quick || reducedMotion.matches || !('startViewTransition' in document)) {
+    // Never one fade on top of another: a second change right after the first is instant.
+    fade?.skipTransition();
+    await fade?.updateCallbackDone;
     change();
-    return;
+  } else {
+    fade = document.startViewTransition(change);
+    await fade.updateCallbackDone;
   }
-  const transition = document.startViewTransition(change);
+}
 
-  // While the fade runs, the browser hands every click to the root element. Someone who
-  // flicks a switch twice should not lose the second click: end the fade, pass it on.
-  const passOn = ({ target, clientX, clientY }: MouseEvent) => {
-    if (target !== document.documentElement) return;
-    transition.skipTransition();
-    requestAnimationFrame(() => {
-      const click = new MouseEvent('click', { bubbles: true, cancelable: true, clientX, clientY });
-      document.elementFromPoint(clientX, clientY)?.dispatchEvent(click);
-    });
-  };
-  addEventListener('click', passOn);
-  void transition.finished.finally(() => removeEventListener('click', passOn));
-
-  await transition.updateCallbackDone;
+/**
+ * While a fade runs, the browser hands every click to the root element. Someone who flicks
+ * a switch twice should not lose the second click: pressing ends the fade, and the click is
+ * passed on to the element that is really there.
+ */
+export function watchClicksDuringFade() {
+  const root = document.documentElement;
+  addEventListener('pointerdown', () => fade?.skipTransition());
+  addEventListener('click', ({ target, clientX, clientY }) => {
+    const element = document.elementFromPoint(clientX, clientY);
+    if (target !== root || element === root) return;
+    element?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX, clientY }));
+  });
 }
 
 /** The closest ancestor of an event's target that matches, for listeners on the document. */

@@ -80,6 +80,7 @@ export function watchLanguage(onExchange: () => void) {
     try {
       const html = await load(link.href);
       await crossFade(() => {
+        if (document.documentElement.lang === language) return; // a double click
         exchange(html);
         history.replaceState(history.state, '', address);
         onExchange();

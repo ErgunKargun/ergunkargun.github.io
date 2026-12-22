@@ -15,6 +15,8 @@ export function setUpReveals() {
         } else if (isIntersecting || boundingClientRect.top < 0) {
           part.dataset.reveal = '';
           observer.unobserve(part);
+          // Once it has arrived, it is an ordinary part of the page.
+          setTimeout(() => part.removeAttribute('data-reveal'), 1000);
         }
       }
     },

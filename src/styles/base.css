@@ -206,6 +206,8 @@ button {
   /* `data-reveal="wait"` is set by src/scripts/reveal.ts, only on parts that are still
      below the screen. Without JavaScript everything is simply visible. */
   [data-reveal] {
+    /* While it moves, the browser must not hold on to it to keep the page in place. */
+    overflow-anchor: none;
     transition:
       opacity 0.8s var(--ease),
       translate 0.8s var(--ease);

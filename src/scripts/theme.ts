@@ -33,9 +33,11 @@ export function watchTheme() {
   document.addEventListener('click', (event) => {
     const button = closest(event, '[data-theme-toggle]');
     if (!button) return;
-    const theme: Theme = current() === 'dark' ? 'light' : 'dark';
-    storage.set('theme', theme);
-    void crossFade(() => apply(theme));
-    announce(theme === 'dark' ? button.dataset.doneDark : button.dataset.doneLight);
+    void crossFade(() => {
+      const theme: Theme = current() === 'dark' ? 'light' : 'dark';
+      storage.set('theme', theme);
+      apply(theme);
+      announce(theme === 'dark' ? button.dataset.doneDark : button.dataset.doneLight);
+    });
   });
 }
