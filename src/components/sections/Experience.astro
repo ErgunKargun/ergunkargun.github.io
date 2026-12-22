@@ -1,0 +1,259 @@
+---
+import type { Resume } from '../../data/resume.ts';
+import { getUi } from '../../i18n/index.ts';
+
+interface Props {
+  resume: Resume;
+}
+
+const { resume } = Astro.props;
+const { experience } = getUi(resume.locale);
+
+/* Labels for every second year. January of the first year lies before the start of the
+   line, so the first label simply sits at its beginning. */
+const firstYear = Number(resume.careerStartYear);
+const lastYear = Number(resume.updated.iso.slice(0, 4));
+const start = firstYear * 12 + Number(resume.roles.at(-1)!.start.slice(5)) - 1;
+const end = lastYear * 12 + Number(resume.updated.iso.slice(5, 7)) - 1;
+const years = [];
+for (let year = firstYear; year <= lastYear; year += 2) {
+  years.push({ year, at: Math.max(0, (year * 12 - start) / (end - start)) });
+}
+---
+
+<section class="experience wrap" id="experience" aria-labelledby="experience-title">
+  <header data-reveal>
+    <h2 class="section-title" id="experience-title">{experience.title}</h2>
+    <p>{experience.legend(resume.careerStartYear)}</p>
+  </header>
+
+  <div class="years" aria-hidden="true">
+    {years.map(({ year, at }) => <span style={`--at:${at}`}>{year}</span>)}
+  </div>
+
+  <ol>
+    {
+      resume.roles.map((role) => (
+        <li class:list={{ current: role.current }}>
+          <div class="axis" style={`--from:${role.timeline.from};--to:${role.timeline.to}`} data-reveal>
+            <span />
+          </div>
+          <article data-reveal>
+            <div class="when">
+              <p class="dates">
+                <time datetime={role.start}>{role.startLabel}</time>
+                {' – '}
+                {role.end ? <time datetime={role.end}>{role.endLabel}</time> : role.endLabel}
+              </p>
+              <p>{role.location}</p>
+              {role.current && <p class="now">{experience.current}</p>}
+            </div>
+            <div class="what">
+              <h3>{role.company}</h3>
+              <p class="title">{role.title}</p>
+              <p class="context">{role.context}</p>
+              <p class="summary">{role.summary}</p>
+              <ul>
+                {role.highlights.map((highlight) => (
+                  <li>{highlight}</li>
+                ))}
+              </ul>
+            </div>
+            <div class="stack">
+              <h4>{experience.technologies}</h4>
+              <ul>
+                {role.stack.map((name) => (
+                  <li>{name}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .experience {
+    padding-block: var(--section);
+  }
+
+  header {
+    display: grid;
+    gap: 1rem;
+  }
+
+  header p {
+    max-width: 25rem;
+    font-size: var(--text-note);
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .years {
+    position: relative;
+    height: 1.5rem;
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+    font: 400 var(--text-small) / 1 var(--mono);
+    color: var(--ink-soft);
+  }
+
+  .years span {
+    position: absolute;
+    left: calc(var(--at) * 100%);
+  }
+
+  @media (max-width: 40rem) {
+    .years span:nth-child(even) {
+      display: none;
+    }
+  }
+
+  .axis {
+    position: relative;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .axis span {
+    position: absolute;
+    top: -4px;
+    left: calc(var(--from) * 100%);
+    width: calc((var(--to) - var(--from)) * 100%);
+    height: 7px;
+    background: var(--ink);
+    transform-origin: left;
+  }
+
+  .current .axis span {
+    background: var(--accent);
+  }
+
+  article {
+    display: grid;
+    gap: 1.25rem var(--gap);
+    padding-block: 1.75rem clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    font-size: var(--text-note);
+    color: var(--ink-soft);
+  }
+
+  .dates {
+    font: 400 var(--text-note) / 1.6 var(--mono);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .now {
+    font-weight: 500;
+    color: var(--accent-text);
+  }
+
+  h3 {
+    font: 400 clamp(1.75rem, 1.35rem + 1.2vw, 2.5rem) / 1.08 var(--serif-display);
+    letter-spacing: -0.022em;
+  }
+
+  .title {
+    margin-top: 0.625rem;
+    font-size: var(--text-large);
+    line-height: 1.35;
+  }
+
+  .context {
+    color: var(--ink-soft);
+  }
+
+  .summary {
+    margin-top: 1.25rem;
+  }
+
+  .what ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+  }
+
+  .what li {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+
+  /* List marker: a short dash, like the bars on the timeline. */
+  .what li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.75rem;
+    height: 2px;
+    background: var(--line-strong);
+  }
+
+  .stack {
+    font: 400 var(--text-small) / 1.7 var(--mono);
+    color: var(--ink-soft);
+  }
+
+  .stack h4 {
+    font: 400 var(--text-note) / 1.6 var(--sans);
+  }
+
+  .stack ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    color: var(--ink);
+  }
+
+  @media (min-width: 48rem) {
+    header {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+
+    article {
+      grid-template-columns: 1fr 3fr;
+    }
+
+    .when {
+      grid-row: span 2;
+      display: block;
+    }
+  }
+
+  @media (min-width: 70rem) {
+    article {
+      grid-template-columns: 3fr 6fr 2.5fr;
+      column-gap: calc(2 * var(--gap));
+    }
+
+    .when {
+      grid-row: auto;
+    }
+
+    .stack ul {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .axis span {
+      transition: transform 1.1s 0.15s var(--ease);
+    }
+
+    [data-reveal='wait'].axis {
+      opacity: 1;
+      translate: none;
+    }
+
+    [data-reveal='wait'] span {
+      transform: scaleX(0);
+    }
+  }
+</style>

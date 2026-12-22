@@ -1,0 +1,84 @@
+---
+import { createRandom, heroFigure, type Dash } from '../lib/rows.ts';
+
+/**
+ * The monogram as an abacus: every dash can slide along the thin line of its row.
+ *
+ * The rows arrive scattered and settle into place (CSS below). After that they give way
+ * to the pointer and return on springs (src/scripts/figure.ts).
+ */
+interface Props {
+  label: string;
+}
+
+const drawing = heroFigure();
+const random = createRandom(11);
+const half = drawing.thickness / 2;
+
+/** One path for all the thin lines, far longer than any screen is wide. */
+const wires = drawing.rows.map((row) => `M-6000 ${row.y + half}H6000`).join('');
+
+/* Built as text because Astro would add a styling attribute to each of the 250 dashes. */
+const dashes = (kind: string, y: number, list: readonly Dash[]) =>
+  `<g class="${kind}">${list.map((dash) => `<path d="M${dash.x} ${y + half}h${dash.width}"/>`).join('')}</g>`;
+
+const rows = drawing.rows
+  .map((row) => {
+    // Mostly from the right: to the left is the headline.
+    const from = Math.round(random() < 0.2 ? -70 * random() : 60 + random() * 360);
+    const delay = Math.round(random() * 450);
+    return `<g class="row" style="--from:${from}px;--delay:${delay}ms">${dashes('letter', row.y, row.letter)}${dashes('chevron', row.y, row.chevron)}</g>`;
+  })
+  .join('');
+---
+
+<svg class="figure" viewBox={`0 0 ${drawing.width} ${drawing.height}`} role="img" aria-label={Astro.props.label} data-figure>
+  <path class="wires" d={wires}></path>
+  <Fragment set:html={rows} />
+</svg>
+
+<style>
+  .figure {
+    overflow: visible;
+    /* Vertical swipes scroll the page; sideways ones move the rows. */
+    touch-action: pan-y;
+  }
+
+  .wires {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Next to the text, the lines begin just left of the drawing. */
+  @media (min-width: 60rem) {
+    .wires {
+      transform: translateX(5940px);
+    }
+  }
+
+  .figure :global(.row path) {
+    stroke-width: 7px;
+  }
+
+  .figure :global(.letter) {
+    stroke: var(--ink);
+  }
+
+  .figure :global(.chevron) {
+    stroke: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-settled])) .figure :global(.row) {
+      animation: settle 1.5s var(--delay) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+  }
+
+  @keyframes settle {
+    from {
+      transform: translateX(var(--from));
+    }
+  }
+</style>

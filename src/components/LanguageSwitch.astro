@@ -1,0 +1,69 @@
+---
+import { getUi } from '../i18n/index.ts';
+import { localeCodes, locales, type Locale } from '../i18n/locales.ts';
+
+interface Props {
+  locale: Locale;
+  /** Address of the current page in every language. */
+  alternates: Record<Locale, string>;
+}
+
+const { locale, alternates } = Astro.props;
+const { controls } = getUi(locale);
+---
+
+{/* Ordinary links. src/scripts/language.ts makes them switch without a page load. */}
+<ul class="languages" role="list" aria-label={controls.language}>
+  {
+    localeCodes.map((code) => (
+      <li>
+        <a
+          href={alternates[code]}
+          hreflang={code}
+          data-language={code}
+          title={code === locale ? undefined : controls.switchTo[code]}
+          aria-current={code === locale ? 'true' : undefined}
+        >
+          {locales[code].short}
+          <span class="sr-only">{code === locale ? locales[code].name : controls.switchTo[code]}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .languages {
+    display: flex;
+    font-size: var(--text-note);
+  }
+
+  li + li {
+    display: flex;
+    align-items: center;
+  }
+
+  li + li::before {
+    content: '/';
+    color: var(--line-strong);
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    min-width: 2.5rem;
+    height: 2.75rem;
+    text-decoration: none;
+    color: var(--ink-soft);
+    transition: color 0.2s;
+  }
+
+  a:hover,
+  a[aria-current] {
+    color: var(--ink);
+  }
+
+  a[aria-current] {
+    font-weight: 600;
+  }
+</style>

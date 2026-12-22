@@ -1,0 +1,432 @@
+---
+import type { Resume } from '../data/resume.ts';
+import { getUi } from '../i18n/index.ts';
+import Logo from './Logo.astro';
+
+/**
+ * The resume itself: one column, real text, ordinary headings, in the order an applicant
+ * tracking system expects.
+ */
+interface Props {
+  resume: Resume;
+}
+
+const { resume } = Astro.props;
+const ui = getUi(resume.locale);
+const text = ui.resume;
+
+/** "https://github.com/ErgunKargun" reads "github.com/ErgunKargun". */
+const readable = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+const site = Astro.site!.href;
+---
+
+<article class="sheet">
+  <header>
+    <div>
+      <h1>{resume.name}</h1>
+      <p class="title">{resume.position}</p>
+      <ul class="links">
+        <li>{resume.location}</li>
+        <li><a href={resume.links.linkedin}>{readable(resume.links.linkedin)}</a></li>
+        <li><a href={resume.links.github}>{readable(resume.links.github)}</a></li>
+        <li><a href={site}>{readable(site)}</a></li>
+      </ul>
+    </div>
+    <Logo unit={0.15625} />
+  </header>
+
+  <section id="summary">
+    <h2>{text.summary}</h2>
+    <p>{resume.summary}</p>
+  </section>
+
+  <section id="experience">
+    <h2>{text.experience}</h2>
+    {
+      resume.roles.map((role) => (
+        <div class="entry">
+          <div class="heading">
+            <h3>
+              {role.title}, {role.company}
+            </h3>
+            <p class="dates">
+              {role.startLabel} – {role.endLabel}
+            </p>
+          </div>
+          <p class="context">
+            {role.context}, {role.location}
+          </p>
+          <p>{role.summary}</p>
+          <ul>
+            {role.highlights.map((highlight) => (
+              <li>{highlight}</li>
+            ))}
+          </ul>
+          <p class="stack">
+            <strong>{ui.experience.technologies}:</strong> {role.stack.join(', ')}
+          </p>
+        </div>
+      ))
+    }
+  </section>
+
+  <section id="ai">
+    <h2>{ui.ai.resumeTitle}</h2>
+    <p>{resume.ai.intro}</p>
+    <ul>
+      {
+        resume.ai.stages.map((stage) => (
+          <li>
+            <strong>{stage.title}:</strong> {stage.items.join(', ')}
+          </li>
+        ))
+      }
+      <li>
+        <strong>{ui.ai.tools}:</strong>
+        {resume.ai.tools.join(', ')}
+      </li>
+    </ul>
+  </section>
+
+  <section id="skills">
+    <h2>{text.skills}</h2>
+    <dl>
+      {
+        resume.skillGroups.map((group) => (
+          <div>
+            <dt>{group.label}:</dt> <dd>{group.items.map((item) => item.label).join(', ')}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section id="projects">
+    <h2>{text.projects}</h2>
+    {
+      resume.projects.map((project) => (
+        <div class="entry">
+          <div class="heading">
+            <h3>{project.name}</h3>
+            <p class="dates">{project.year}</p>
+          </div>
+          <p class="context">
+            {project.kind}{project.repository && <>, <a href={project.repository}>{readable(project.repository)}</a></>}
+          </p>
+          <p>{project.description}</p>
+          <p class="stack">
+            <strong>{ui.projects.technologies}:</strong> {project.stack.join(', ')}
+          </p>
+        </div>
+      ))
+    }
+  </section>
+
+  <section id="education">
+    <h2>{text.education}</h2>
+    {
+      resume.education.map((entry) => (
+        <div class="entry">
+          <div class="heading">
+            <h3>
+              {entry.degree}, {entry.school}
+            </h3>
+            <p class="dates">
+              {entry.start} – {entry.end}
+            </p>
+          </div>
+          <p class="context">{entry.location}</p>
+          {entry.note && <p>{entry.note}</p>}
+        </div>
+      ))
+    }
+  </section>
+
+  <section id="more">
+    <h2 class="sr-only">{text.languages}, {text.interests}</h2>
+    <dl>
+      <div>
+        <dt>{text.languages}:</dt>
+        <dd>{resume.languages.map((language) => `${language.name} (${language.level})`).join(', ')}</dd>
+      </div>
+      <div>
+        <dt>{text.interests}:</dt>
+        <dd>{resume.interests}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <p class="colophon">
+    {text.updated}: <time datetime={resume.updated.iso}>{resume.updated.label}</time>. {text.generatedFrom}
+    <a href={site}>{readable(site)}</a>
+  </p>
+</article>
+
+<style>
+  @font-face {
+    font-family: 'Geist Print';
+    src: url('../assets/fonts/geist-400-static.woff2') format('woff2');
+    font-weight: 400;
+  }
+
+  @font-face {
+    font-family: 'Geist Print';
+    src: url('../assets/fonts/geist-600-static.woff2') format('woff2');
+    font-weight: 600;
+  }
+
+  .sheet {
+    --pad: clamp(1.25rem, 6vw, 4.5rem);
+
+    max-width: 54rem;
+    margin-inline: auto;
+    margin-bottom: clamp(3rem, 8vw, 6rem);
+    padding: var(--pad);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  h1 {
+    font: 400 clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem) / 1 var(--serif-display);
+    letter-spacing: -0.03em;
+  }
+
+  .title {
+    margin-top: 0.75rem;
+    font-size: var(--text-large);
+    line-height: 1.35;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.25rem;
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  section {
+    margin-top: 2.25rem;
+  }
+
+  h2 {
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.375rem;
+    border-bottom: 1px solid var(--line-strong);
+    font: 400 1.5rem/1.2 var(--serif-display);
+    letter-spacing: -0.015em;
+  }
+
+  h3 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  strong,
+  dt {
+    font-weight: 600;
+  }
+
+  .entry + .entry {
+    margin-top: 1.625rem;
+  }
+
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 1.5rem;
+  }
+
+  .dates {
+    white-space: nowrap;
+  }
+
+  .context {
+    margin-bottom: 0.375rem;
+    color: var(--ink-soft);
+    /* Long addresses may break anywhere on narrow screens. */
+    overflow-wrap: anywhere;
+  }
+
+  /* The bullet is text, not a shape, so it survives being copied out of the PDF. */
+  ul:not(.links) {
+    margin-block: 0.375rem;
+    padding-left: 1.125rem;
+    list-style: '•';
+  }
+
+  ul:not(.links) li {
+    margin-block: 0.1875rem;
+    padding-left: 0.5rem;
+  }
+
+  ul:not(.links) li::marker {
+    color: var(--accent);
+  }
+
+  dl {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  dt,
+  dd {
+    display: inline;
+  }
+
+  .colophon {
+    margin-top: 2.25rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-small);
+    color: var(--ink-soft);
+  }
+
+  a {
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.18em;
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* The PDF ------------------------------------------------------------------------ */
+
+  @page {
+    size: A4;
+    margin: 15mm 17mm 14mm;
+  }
+
+  @media print {
+    :global(html:root) {
+      color-scheme: light;
+      background: #fff;
+      font-size: 100%;
+    }
+
+    :global(#page) {
+      overflow: visible;
+    }
+
+    :global(.header),
+    :global(.footer),
+    :global(.menu),
+    :global(.skip) {
+      display: none !important;
+    }
+
+    .sheet {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: #1f1e1b;
+      font: 400 9.2pt/1.43 'Geist Print', 'Geist Fallback', sans-serif;
+    }
+
+    .context,
+    .links,
+    .colophon {
+      color: #57534c;
+    }
+
+    h1 {
+      font-size: 27pt;
+    }
+
+    .title {
+      margin-top: 5pt;
+      font-size: 11pt;
+    }
+
+    .links {
+      margin-top: 4pt;
+      gap: 0 12pt;
+    }
+
+    section {
+      margin-top: 13pt;
+    }
+
+    h2 {
+      margin-bottom: 5.5pt;
+      padding-bottom: 2.5pt;
+      border-color: #c9bfae;
+      font-size: 14pt;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 9.9pt;
+    }
+
+    /* With the current content this puts the career on page one and the rest on page two. */
+    #ai,
+    #skills,
+    #more {
+      break-inside: avoid;
+    }
+
+    .heading,
+    .context {
+      break-after: avoid;
+    }
+
+    .context {
+      margin-bottom: 1.5pt;
+    }
+
+    .entry {
+      break-inside: avoid;
+    }
+
+    .entry + .entry {
+      margin-top: 8pt;
+    }
+
+    ul:not(.links) {
+      margin-block: 2pt;
+      padding-left: 8pt;
+    }
+
+    ul:not(.links) li {
+      padding-left: 5pt;
+    }
+
+    ul:not(.links) li::marker {
+      color: #a5492a;
+    }
+
+    ul:not(.links) li {
+      margin-block: 0.75pt;
+    }
+
+    dl {
+      gap: 1.25pt;
+    }
+
+    .colophon {
+      margin-top: 10pt;
+      padding-top: 5pt;
+      font-size: 7.8pt;
+    }
+
+    a {
+      text-decoration: none;
+    }
+  }
+</style>

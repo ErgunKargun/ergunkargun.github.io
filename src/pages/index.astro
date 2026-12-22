@@ -1,0 +1,23 @@
+---
+import HomePage from '../components/HomePage.astro';
+import { defaultLocale, localeCodes } from '../i18n/locales.ts';
+import { homePath } from '../lib/paths.ts';
+
+/* The default language, served at "/". Visitors who chose another language on an
+   earlier visit are taken there before anything is painted. The language addresses
+   themselves (/en/, /tr/) never redirect, so a shared link always wins. */
+const homes = Object.fromEntries(
+  localeCodes.filter((code) => code !== defaultLocale).map((code) => [code, homePath(code)]),
+);
+---
+
+<HomePage locale={defaultLocale}>
+  <script is:inline slot="head" define:vars={{ homes }}>
+    try {
+      const home = homes[localStorage.getItem('language')];
+      if (home) location.replace(home + location.search + location.hash);
+    } catch {
+      // Storage can be blocked. The default language is shown then.
+    }
+  </script>
+</HomePage>

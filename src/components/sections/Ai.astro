@@ -1,0 +1,134 @@
+---
+import type { Resume } from '../../data/resume.ts';
+import { getUi } from '../../i18n/index.ts';
+import ReviewGate from '../ReviewGate.astro';
+
+interface Props {
+  resume: Resume;
+}
+
+const { resume } = Astro.props;
+const { ai } = getUi(resume.locale);
+---
+
+<section class="ai" id="ai" aria-labelledby="ai-title">
+  <header class="wrap" data-reveal>
+    <h2 class="section-title" id="ai-title">{ai.title}</h2>
+    <p class="lead">{resume.ai.intro}</p>
+  </header>
+
+  <ReviewGate label={ai.figureLabel} />
+  <div class="wrap captions" aria-hidden="true">
+    <span>{ai.figureDraft}</span>
+    <span>{ai.figureVerified}</span>
+  </div>
+
+  <div class="wrap stages">
+    {
+      resume.ai.stages.map((stage) => (
+        <div data-reveal>
+          <h3>{stage.title}</h3>
+          <ul>
+            {stage.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="wrap closing" data-reveal>
+    <p class="principle">{resume.ai.principle}</p>
+    <dl>
+      <dt>{ai.tools}</dt>
+      <dd>{resume.ai.tools.join(', ')}</dd>
+    </dl>
+  </div>
+</section>
+
+<style>
+  /* A dark band in both themes; in the dark theme it is a step lighter than the page. */
+  .ai {
+    --band: color-mix(in srgb, #242422 calc(var(--dark) * 100%), #191918);
+
+    color-scheme: dark;
+    padding-block: var(--section);
+    background: var(--band);
+    color: var(--ink);
+  }
+
+  header {
+    display: grid;
+    gap: 1.5rem var(--gap);
+    margin-bottom: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .captions {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-top: 1rem;
+    font-size: var(--text-note);
+    color: var(--ink-soft);
+  }
+
+  .captions span:last-child {
+    text-align: right;
+  }
+
+  .stages {
+    display: grid;
+    gap: 3rem var(--gap);
+    margin-top: clamp(3.5rem, 7vw, 6.5rem);
+  }
+
+  h3 {
+    padding-bottom: 1rem;
+    font: 400 1.75rem/1.15 var(--serif-display);
+    letter-spacing: -0.015em;
+  }
+
+  li {
+    padding-block: 0.8125rem;
+    border-top: 1px solid var(--line);
+    line-height: 1.45;
+  }
+
+  .closing {
+    display: grid;
+    gap: 2rem var(--gap);
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+
+  .principle {
+    max-width: 18em;
+    font: 400 var(--text-statement) / 1.14 var(--serif-display);
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  dl {
+    font-size: var(--text-note);
+  }
+
+  dt {
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 60rem) {
+    header {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+
+    .stages {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .closing {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+  }
+</style>

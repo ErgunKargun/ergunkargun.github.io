@@ -1,0 +1,150 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import displayFont from '../assets/fonts/newsreader-display.woff2?url';
+import sansFont from '../assets/fonts/geist.woff2?url';
+import textFont from '../assets/fonts/newsreader-text.woff2?url';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { profile } from '../data/facts.ts';
+import { getUi } from '../i18n/index.ts';
+import { defaultLocale, localeCodes, locales, type Locale } from '../i18n/locales.ts';
+import { socialImagePath } from '../lib/paths.ts';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Address of this page in every language; the entry for `locale` is the canonical one. */
+  alternates: Record<Locale, string>;
+  /** Whether this is the home page. */
+  home?: boolean;
+  /** schema.org description of the page. */
+  schema?: object;
+}
+
+const { locale, title, description, alternates, home = false, schema } = Astro.props;
+const ui = getUi(locale);
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(alternates[locale]);
+const socialImage = absolute(socialImagePath(locale));
+
+/* Everything marked `data-page` is exchanged when the visitor switches language. */
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <slot name="head" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f6f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191918" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Runs before anything is painted, so a saved theme never flashes.
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          var theme = localStorage.getItem('theme');
+          if (theme !== 'light' && theme !== 'dark') return;
+          root.dataset.theme = theme;
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+            meta.content = theme === 'dark' ? '#191918' : '#f8f6f0';
+          });
+        } catch (error) {
+          // Storage can be blocked. The system theme applies then.
+        }
+      })();
+    </script>
+
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+
+    <title data-page>{title}</title>
+    <meta data-page name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    <link data-page rel="canonical" href={canonical} />
+    {localeCodes.map((code) => <link data-page rel="alternate" hreflang={code} href={absolute(alternates[code])} />)}
+    <link data-page rel="alternate" hreflang="x-default" href={absolute(alternates[defaultLocale])} />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="profile:first_name" content={profile.givenName} />
+    <meta property="profile:last_name" content={profile.familyName} />
+    <meta data-page property="og:title" content={title} />
+    <meta data-page property="og:description" content={description} />
+    <meta data-page property="og:url" content={canonical} />
+    <meta data-page property="og:locale" content={locales[locale].region} />
+    {
+      localeCodes
+        .filter((code) => code !== locale)
+        .map((code) => <meta data-page property="og:locale:alternate" content={locales[code].region} />)
+    }
+    <meta data-page property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta data-page property="og:image:alt" content={ui.meta.socialImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    {
+      schema && (
+        <script
+          is:inline
+          data-page
+          type="application/ld+json"
+          set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}
+        />
+      )
+    }
+  </head>
+  <body>
+    <div id="page" data-language-changed={ui.controls.languageChanged}>
+      <a class="skip" href="#content">{ui.nav.skipToContent}</a>
+      <SiteHeader locale={locale} alternates={alternates} home={home} />
+      <main id="content" tabindex="-1">
+        <slot />
+      </main>
+      <SiteFooter locale={locale} />
+    </div>
+    {/* Announces theme and language changes to screen readers. */}
+    <div id="status" class="sr-only" role="status"></div>
+    <script>
+      import '../scripts/app.ts';
+    </script>
+  </body>
+</html>
+
+<style>
+  #page {
+    /* The hero drawing runs off the right edge. */
+    overflow-x: clip;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  .skip {
+    position: fixed;
+    z-index: 20;
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--ink);
+    color: var(--bg);
+    translate: 0 -5rem;
+  }
+
+  .skip:focus {
+    translate: none;
+  }
+</style>

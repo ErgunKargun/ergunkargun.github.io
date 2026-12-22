@@ -1,0 +1,163 @@
+---
+import { createRandom } from '../lib/rows.ts';
+
+/**
+ * Hollow dashes (drafts) move towards the "<". Those that pass come out solid; a few
+ * stop in front of it and fade. The movement follows the reader's scrolling, so there
+ * is nothing to pause. Without support for that, the drawing shows the middle of it.
+ */
+interface Props {
+  label: string;
+}
+
+const width = 1440;
+const pitch = 20;
+const count = 13;
+const thickness = 9;
+const height = count * pitch;
+const gateWidth = 58;
+const random = createRandom(23);
+
+/** Left edge of the "<" on a given row. */
+const gateAt = (row: number) => 690 + Math.abs(row - (count - 1) / 2) * 15;
+
+/** Drafts that do not make it: on these rows one dash stops right in front of the gate. */
+const rejected = [2, 6, 9].map((row) => {
+  const length = 64 + Math.round(random() * 40);
+  return { row, x: gateAt(row) - length - 12, width: length };
+});
+
+const rows = Array.from({ length: count }, (_, row) => {
+  const travel = Math.round(240 + random() * 360);
+  const dashes = [];
+  // Starts and ends outside the picture, because the row moves by half its travel
+  // in each direction.
+  for (let x = -travel / 2 - random() * 160; x < width + travel / 2; ) {
+    const length = 26 + random() * 118;
+    dashes.push({ x: Math.round(x), width: Math.round(length) });
+    x += length + 26 + random() * 90;
+  }
+  // Where a draft is rejected, nothing else may cross the gate or run into it.
+  const stopped = rejected.find((dash) => dash.row === row);
+  const kept = dashes.filter(
+    (dash) =>
+      !stopped ||
+      dash.x > gateAt(row) + gateWidth + travel / 2 ||
+      dash.x + dash.width < stopped.x - 24 - travel / 2,
+  );
+  return { y: row * pitch + (pitch - thickness) / 2, travel, dashes: kept, gate: gateAt(row) };
+});
+
+/* Both halves are cut along the middle of the "<", which is drawn on top of the seam. */
+const seam = [0, (count - 1) / 2, count - 1].map((row) => ({
+  x: gateAt(row) + gateWidth / 2,
+  y: row * pitch + pitch / 2,
+}));
+const edge = `${seam[0]!.x} 0 ${seam.map((point) => `${point.x} ${point.y}`).join(' ')} ${seam[2]!.x} ${height}`;
+
+const flow = rows
+  .map(
+    (row) =>
+      `<g class="flow" style="--travel:${row.travel}px">${row.dashes
+        .map((dash) => `<rect x="${dash.x}" y="${row.y}" width="${dash.width}" height="${thickness}"/>`)
+        .join('')}</g>`,
+  )
+  .join('');
+---
+
+<div class="gate">
+  <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={Astro.props.label}>
+    <defs>
+      <clipPath id="gate-before"><polygon points={`-900 0 ${edge} -900 ${height}`}></polygon></clipPath>
+      <clipPath id="gate-after"><polygon points={`2400 0 ${edge} 2400 ${height}`}></polygon></clipPath>
+    </defs>
+    <path class="wires" d={rows.map((row) => `M-900 ${row.y + thickness / 2}H2400`).join('')}></path>
+    <g class="drafts" clip-path="url(#gate-before)"><Fragment set:html={flow} /></g>
+    <g class="verified" clip-path="url(#gate-after)"><Fragment set:html={flow} /></g>
+    {
+      rejected.map((dash) => (
+        <rect class="rejected" x={dash.x} y={rows[dash.row]!.y} width={dash.width} height={thickness} />
+      ))
+    }
+    {rows.map((row) => <rect class="chevron" x={row.gate} y={row.y} width={gateWidth} height={thickness} />)}
+  </svg>
+</div>
+
+<style>
+  .gate {
+    view-timeline: --gate;
+  }
+
+  svg {
+    width: 100%;
+    height: clamp(11rem, 19vw, 24rem);
+    max-width: none;
+  }
+
+  .wires {
+    stroke: var(--line);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .drafts :global(rect) {
+    fill: var(--band);
+    stroke: var(--ink-soft);
+  }
+
+  .verified :global(rect) {
+    fill: var(--ink);
+  }
+
+  .rejected {
+    fill: var(--band);
+    stroke: var(--accent);
+    stroke-dasharray: 4 4;
+  }
+
+  .chevron {
+    fill: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* Written out in full: the minifier would merge the timeline into the
+         `animation` shorthand, where browsers do not accept it. */
+      .gate :global(.flow),
+      .rejected {
+        animation-name: flow;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --gate;
+      }
+
+      .rejected {
+        animation-name: stop;
+      }
+    }
+  }
+
+  @keyframes flow {
+    from {
+      transform: translateX(calc(var(--travel) / -2));
+    }
+    to {
+      transform: translateX(calc(var(--travel) / 2));
+    }
+  }
+
+  @keyframes stop {
+    from {
+      transform: translateX(-16rem);
+      opacity: 0;
+    }
+    45%,
+    60% {
+      transform: none;
+      opacity: 1;
+    }
+    85%,
+    to {
+      opacity: 0;
+    }
+  }
+</style>

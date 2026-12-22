@@ -1,0 +1,176 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import { getUi } from '../i18n/index.ts';
+import { defaultLocale, localeCodes } from '../i18n/locales.ts';
+import { homePath } from '../lib/paths.ts';
+import { createRandom, heroFigure } from '../lib/rows.ts';
+
+/**
+ * GitHub Pages shows this one page for every address that does not exist, so it carries
+ * all languages. The script keeps the one that matches the address, or else the one the
+ * visitor chose before. Without JavaScript all of them are shown.
+ */
+const drawing = heroFigure();
+const random = createRandom(29);
+/* The monogram from the home page, with rows that never found their place. */
+const rows = drawing.rows
+  .map((row, index) => {
+    const strength = 40 + 260 * Math.abs(Math.sin(index * 0.55));
+    const shift = Math.round((random() - 0.5) * 2 * strength);
+    const y = row.y + drawing.thickness / 2;
+    const paths = (kind: string, list: typeof row.letter) =>
+      list.map((dash) => `<path class="${kind}" d="M${Math.round(dash.x + shift)} ${y}h${dash.width}"/>`).join('');
+    return paths('letter', row.letter) + paths('chevron', row.chevron);
+  })
+  .join('');
+const wires = drawing.rows.map((row) => `M-3000 ${row.y + drawing.thickness / 2}H4000`).join('');
+---
+
+<!doctype html>
+<html lang={defaultLocale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{getUi(defaultLocale).notFound.metaTitle}</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem('theme');
+          if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        } catch (error) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <svg viewBox={`0 0 ${drawing.width} ${drawing.height}`} aria-hidden="true">
+      <path class="wires" d={wires}></path>
+      <Fragment set:html={rows} />
+    </svg>
+    <main>
+      {
+        localeCodes.map((locale) => {
+          const { notFound, nav } = getUi(locale);
+          return (
+            <section lang={locale} data-title={notFound.metaTitle}>
+              <a class="logo" href={homePath(locale)} aria-label={nav.home}>
+                <Logo compact />
+              </a>
+              <p class="code">404</p>
+              <h1>{notFound.title}</h1>
+              <p class="lead">{notFound.text}</p>
+              <a class="button" href={homePath(locale)}>
+                {notFound.action}
+                <Icon name="forward" />
+              </a>
+            </section>
+          );
+        })
+      }
+    </main>
+    <script is:inline>
+      (function () {
+        var sections = Array.from(document.querySelectorAll('main section'));
+        var find = function (language) {
+          return sections.find(function (section) {
+            return section.lang === language;
+          });
+        };
+        var saved = null;
+        try {
+          saved = localStorage.getItem('language');
+        } catch (error) {}
+        var chosen = find(location.pathname.split('/')[1]) || find(saved) || sections[0];
+        sections.forEach(function (section) {
+          section.hidden = section !== chosen;
+        });
+        document.documentElement.lang = chosen.lang;
+        document.title = chosen.dataset.title;
+      })();
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100svh;
+    overflow-x: clip;
+  }
+
+  svg {
+    justify-self: end;
+    align-self: center;
+    /* What the text below leaves over, so that the button stays on the first screen. */
+    width: min(70vw, max(9rem, 100svh - 27rem));
+    margin: 2rem 8vw 1rem 0;
+    overflow: visible;
+  }
+
+  .wires {
+    stroke: var(--line);
+    vector-effect: non-scaling-stroke;
+  }
+
+  svg :global(.letter),
+  svg :global(.chevron) {
+    stroke: var(--ink);
+    stroke-width: 7px;
+  }
+
+  svg :global(.chevron) {
+    stroke: var(--accent);
+  }
+
+  main {
+    display: grid;
+    gap: 4rem;
+    padding: 0 var(--gutter) clamp(2rem, 6vw, 4.5rem);
+  }
+
+  section {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  section[hidden] {
+    display: none;
+  }
+
+  .logo {
+    position: absolute;
+    top: 1.25rem;
+    left: var(--gutter);
+    display: grid;
+    align-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .code {
+    font: 400 var(--text-note) / 1 var(--mono);
+    color: var(--ink-soft);
+  }
+
+  h1 {
+    font: 400 clamp(2.75rem, 1.6rem + 5vw, 7rem) / 0.98 var(--serif-display);
+    letter-spacing: -0.035em;
+  }
+
+  .lead {
+    max-width: 24em;
+  }
+
+  .button {
+    margin-top: 0.75rem;
+  }
+</style>

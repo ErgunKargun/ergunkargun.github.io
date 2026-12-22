@@ -1,0 +1,252 @@
+---
+import { profile } from '../../data/facts.ts';
+import type { Resume } from '../../data/resume.ts';
+import { getUi } from '../../i18n/index.ts';
+import DownloadMenu from '../DownloadMenu.astro';
+import ExternalLink from '../ExternalLink.astro';
+import HeroFigure from '../HeroFigure.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  resume: Resume;
+}
+
+const { resume } = Astro.props;
+const { hero } = getUi(resume.locale);
+---
+
+<section class="hero wrap" id="hero">
+  <div class="text">
+    <h1>{hero.greeting}</h1>
+    <p class="lead">{hero.lead}</p>
+    <div class="actions">
+      <ExternalLink class="button" href={profile.links.linkedin} locale={resume.locale}>
+        {hero.message}
+        <Icon name="external" />
+      </ExternalLink>
+      <DownloadMenu locale={resume.locale} />
+    </div>
+  </div>
+
+  <figure>
+    <HeroFigure label={hero.figureLabel} />
+    <figcaption>
+      <p>
+        <strong>{hero.figureTitle}</strong>
+        {hero.figureText}
+        <span class="interactive">{hero.figureHint}</span>
+      </p>
+      <button class="interactive link" type="button" data-scatter>{hero.scatter}</button>
+    </figcaption>
+  </figure>
+
+  <div class="facts">
+    <dl>
+      <div>
+        <dt>{hero.now}</dt>
+        <dd>{resume.title}<br />{resume.employer}</dd>
+      </div>
+      <div>
+        <dt>{hero.experience}</dt>
+        <dd>{hero.experienceValue}</dd>
+      </div>
+      <div>
+        <dt>{hero.location}</dt>
+        <dd>{resume.location}</dd>
+      </div>
+    </dl>
+    <a class="scroll" href="#about">{hero.scroll} <Icon name="down" /></a>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 1.75rem 0;
+    padding-block: 1.75rem 0;
+  }
+
+  h1 {
+    font: 400 clamp(2.875rem, 14.4vw, 6rem) / 0.98 var(--serif-display);
+    letter-spacing: -0.035em;
+    /* Aligns the stem of the H, not its side bearing, with the text below. */
+    margin-left: -0.04em;
+  }
+
+  .text {
+    display: grid;
+    align-content: end;
+    gap: 1.25rem;
+  }
+
+  .lead {
+    max-width: 24em;
+  }
+
+  .actions {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  /* On small screens the drawing sits above the text and its caption below it. The
+     order in the document stays text first. */
+  figure {
+    display: contents;
+  }
+
+  figure :global(.figure) {
+    order: -1;
+    width: auto;
+    height: min(46vw, 34svh);
+    justify-self: end;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    align-items: center;
+    max-width: 34rem;
+    font-size: var(--text-note);
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  figcaption strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  figcaption button {
+    min-height: 2.75rem;
+    padding: 0;
+    background-position: 0 calc(100% - 0.6rem);
+    color: var(--ink);
+  }
+
+  /* The figure stands still for people who asked for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .interactive {
+      display: none;
+    }
+  }
+
+  :global(html:not(.js)) .interactive {
+    display: none;
+  }
+
+  .facts {
+    padding-block: 1.25rem 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-note);
+    line-height: 1.5;
+  }
+
+  dl {
+    display: grid;
+    gap: 1rem 2rem;
+  }
+
+  dt {
+    color: var(--ink-soft);
+  }
+
+  .scroll {
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    dl {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .hero {
+      min-height: calc(100svh - var(--header));
+      grid-template: 1fr auto / minmax(0, 46fr) minmax(0, 54fr);
+      gap: 0;
+      padding-top: 0;
+    }
+
+    h1 {
+      font-size: clamp(4.5rem, 1.6rem + 5.4vw, 8rem);
+    }
+
+    .text {
+      position: relative;
+      z-index: 1;
+      gap: 1.625rem;
+      padding-bottom: 2.75rem;
+      /* The drawing underneath stays reachable for the pointer. */
+      pointer-events: none;
+
+      & > * {
+        pointer-events: auto;
+      }
+    }
+
+    .lead {
+      padding-right: 1em;
+    }
+
+    figure {
+      display: grid;
+      align-content: end;
+      gap: 1.75rem;
+      padding-block: 2rem 2.75rem;
+    }
+
+    figure :global(.figure) {
+      order: 0;
+      justify-self: start;
+      width: 100%;
+      height: auto;
+      /* Whatever the window height leaves after header, caption and facts. */
+      max-height: calc(100svh - 21rem);
+    }
+
+    figcaption {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      min-height: 3.25rem;
+      max-width: none;
+    }
+
+    figcaption button {
+      flex: none;
+    }
+
+    .facts {
+      grid-column: 1 / -1;
+      position: relative;
+    }
+
+    /* The second column starts where the drawing starts. */
+    dl {
+      grid-template-columns: 46% 32% 1fr;
+      column-gap: 0;
+    }
+
+    dd {
+      padding-right: 1.5rem;
+    }
+
+    .scroll {
+      position: absolute;
+      top: 0.625rem;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      text-decoration: none;
+    }
+  }
+</style>

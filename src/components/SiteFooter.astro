@@ -1,0 +1,68 @@
+---
+import { getUi } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+import { profile } from '../data/facts.ts';
+import { homePath } from '../lib/paths.ts';
+import ExternalLink from './ExternalLink.astro';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { footer, nav } = getUi(locale);
+---
+
+<footer class="footer">
+  <div class="wrap row">
+    <a class="brand" href={homePath(locale)} aria-label={nav.home}><Logo compact /></a>
+    {/* The year is corrected in the browser, in case the site was last built in an earlier one. */}
+    <p>© <span data-year>{new Date().getFullYear()}</span> {profile.name}</p>
+    <ul>
+      <li><ExternalLink href={profile.links.linkedin} locale={locale}>LinkedIn</ExternalLink></li>
+      <li><ExternalLink href={profile.links.github} locale={locale}>GitHub</ExternalLink></li>
+      <li><a href="#top">{footer.backToTop} <Icon name="up" /></a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: 2rem max(2rem, env(safe-area-inset-bottom));
+    font-size: var(--text-note);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.5rem;
+  }
+
+  p {
+    margin-right: auto;
+    color: var(--ink-soft);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.75rem;
+  }
+
+  ul a,
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+
+  ul a:hover {
+    color: var(--accent-text);
+  }
+</style>

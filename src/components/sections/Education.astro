@@ -1,0 +1,83 @@
+---
+import type { Resume } from '../../data/resume.ts';
+import { getUi } from '../../i18n/index.ts';
+
+interface Props {
+  resume: Resume;
+}
+
+const { resume } = Astro.props;
+const { education } = getUi(resume.locale);
+---
+
+<section class="education wrap" id="education" aria-labelledby="education-title">
+  <h2 class="section-title" id="education-title" data-reveal>{education.title}</h2>
+  <ol>
+    {
+      resume.education.map((entry) => (
+        <li data-reveal>
+          <p class="dates">
+            <time datetime={entry.start}>{entry.start}</time>
+            {' – '}
+            <time datetime={entry.end}>{entry.end}</time>
+          </p>
+          <div>
+            <h3>{entry.school}</h3>
+            <p class="degree">{entry.degree}</p>
+            <p class="place">{entry.location}</p>
+            {entry.note && <p class="note">{entry.note}</p>}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .education {
+    display: grid;
+    gap: 2.5rem var(--gap);
+    padding-block: var(--section);
+  }
+
+  li {
+    display: grid;
+    gap: 0.375rem var(--gap);
+    padding-block: 1.25rem 2.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .dates {
+    font: 400 var(--text-note) / 1.7 var(--mono);
+  }
+
+  h3 {
+    font: 400 clamp(1.5rem, 1.25rem + 0.8vw, 2rem) / 1.12 var(--serif-display);
+    letter-spacing: -0.018em;
+  }
+
+  .degree {
+    margin-top: 0.5rem;
+  }
+
+  .place {
+    color: var(--ink-soft);
+  }
+
+  .note {
+    max-width: 34rem;
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    li {
+      grid-template-columns: 1fr 2fr;
+    }
+  }
+
+  @media (min-width: 70rem) {
+    .education {
+      grid-template-columns: 4fr 8fr;
+    }
+  }
+</style>

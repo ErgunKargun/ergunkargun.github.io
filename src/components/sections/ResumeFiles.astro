@@ -1,0 +1,255 @@
+---
+import { getResume, type Resume } from '../../data/resume.ts';
+import { getUi } from '../../i18n/index.ts';
+import { localeCodes, locales } from '../../i18n/locales.ts';
+import { resumeFilePath, resumePath, resumePreviewPath, resumePreviewSize } from '../../lib/paths.ts';
+import Icon from '../Icon.astro';
+
+interface Props {
+  resume: Resume;
+}
+
+const { locale } = Astro.props.resume;
+const { resume: text } = getUi(locale);
+
+/* One panel per resume language. The page starts with its own language; the picker
+   (src/scripts/resume-picker.ts) shows another panel without changing the page. */
+const editions = localeCodes.map((code) => ({
+  code,
+  name: locales[code].name,
+  selected: code === locale,
+  updated: getResume(locale).updated,
+}));
+---
+
+<section class="resume" id="resume" aria-labelledby="resume-title">
+  <div class="wrap grid">
+    <div class="sheets" data-reveal>
+      {
+        editions.map(({ code, name, selected }) => (
+          <a
+            class="sheet"
+            href={resumePath(code)}
+            hreflang={code}
+            tabindex="-1"
+            aria-hidden="true"
+            data-edition={code}
+            hidden={!selected}
+          >
+            <img src={resumePreviewPath(code)} {...resumePreviewSize} alt={`${text.previewAlt} (${name})`} loading="lazy" />
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="text" data-reveal>
+      <h2 class="section-title" id="resume-title">{text.title}</h2>
+      <p class="intro">{text.text}</p>
+
+      <fieldset data-edition-picker>
+        <legend>{text.language}</legend>
+        {
+          editions.map(({ code, name, selected }) => (
+            <label>
+              <input type="radio" name="edition" value={code} checked={selected} autocomplete="off" />
+              <span lang={code}>{name}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+
+      {
+        editions.map(({ code, selected }) => (
+          <div class="actions" data-edition={code} hidden={!selected}>
+            <a class="button" href={resumeFilePath(code, 'pdf')} hreflang={code} download>
+              {text.downloadPdf}
+              <Icon name="download" />
+            </a>
+            <a class="button button--quiet" href={resumeFilePath(code, 'md')} hreflang={code} download>
+              {text.downloadMarkdown}
+              <Icon name="download" />
+            </a>
+            <a class="view" href={resumePath(code)} hreflang={code}>
+              <span class="link">{text.view}</span>
+              <Icon name="forward" />
+            </a>
+          </div>
+        ))
+      }
+
+      <p class="updated">
+        {text.updated}: <time datetime={editions[0]!.updated.iso}>{editions[0]!.updated.label}</time>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .resume {
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+
+  .grid {
+    display: grid;
+    gap: 3rem var(--gap);
+    padding-top: var(--section);
+  }
+
+  .text {
+    align-content: start;
+  }
+
+  .intro {
+    max-width: 30rem;
+    margin-top: 1.5rem;
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-note);
+    color: var(--ink-soft);
+  }
+
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 7rem;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    border: 1px solid var(--line-strong);
+    cursor: pointer;
+  }
+
+  label + label {
+    margin-left: -1px;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* The chosen language carries the dash that marks things all over the site. */
+  label::after {
+    content: '';
+    position: absolute;
+    inset: auto -1px -2px;
+    height: 4px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.3s var(--ease);
+  }
+
+  label:has(:checked) {
+    background: var(--surface);
+    font-weight: 500;
+  }
+
+  label:has(:checked)::after {
+    transform: none;
+  }
+
+  label:has(:focus-visible) {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+  }
+
+  .actions {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .view {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  .updated {
+    margin-top: 1.5rem;
+    font-size: var(--text-note);
+    color: var(--ink-soft);
+  }
+
+  /* The sheet rises from the bottom edge of the section, which cuts it off. */
+  .sheets {
+    order: 1;
+    height: clamp(20rem, 90vw, 34rem);
+  }
+
+  .sheet {
+    display: block;
+    max-width: 34rem;
+    margin-inline: auto;
+    border: 1px solid var(--line);
+    background: #fffdf9;
+    transition: translate 0.5s var(--ease);
+  }
+
+  .sheet[hidden] {
+    display: none;
+  }
+
+  .sheet img {
+    width: 100%;
+    height: auto;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .sheet:hover {
+      translate: 0 -0.75rem;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .actions {
+      grid-template-columns: repeat(2, minmax(0, max-content));
+    }
+
+    .view {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .grid {
+      grid-template-columns: 7fr 5fr;
+      column-gap: calc(2 * var(--gap));
+    }
+
+    .sheets {
+      order: 0;
+      height: 40rem;
+    }
+
+    .sheet {
+      max-width: 38rem;
+      margin-inline: 0;
+    }
+
+    .text {
+      padding-bottom: var(--section);
+    }
+  }
+</style>

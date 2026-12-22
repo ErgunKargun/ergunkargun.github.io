@@ -1,0 +1,115 @@
+---
+import { getUi } from '../i18n/index.ts';
+import { localeCodes, locales, type Locale } from '../i18n/locales.ts';
+import { resumeFilePath, resumeFormats } from '../lib/paths.ts';
+import Icon from './Icon.astro';
+
+/** Downloads the PDF in the language of the page; the arrow next to it offers the other files. */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const formatNames = { pdf: ui.resume.downloadAs.pdf, md: ui.resume.downloadAs.markdown };
+---
+
+<div class="download">
+  <a class="button button--quiet" href={resumeFilePath(locale, 'pdf')} download>
+    {ui.hero.download}
+  </a>
+  <details data-menu>
+    <summary class="button button--quiet" title={ui.hero.moreFormats}>
+      <span class="sr-only">{ui.hero.moreFormats}</span>
+      <Icon name="open" />
+    </summary>
+    <ul>
+      {
+        localeCodes.map((code) =>
+          resumeFormats.map((format) => (
+            <li>
+              <a href={resumeFilePath(code, format)} hreflang={code} download>
+                <span lang={code}>{locales[code].name}</span>
+                <span class="sr-only">—</span>
+                <span class="format">{formatNames[format]}</span>
+              </a>
+            </li>
+          )),
+        )
+      }
+    </ul>
+  </details>
+</div>
+
+<style>
+  .download {
+    position: relative;
+    display: flex;
+  }
+
+  .download > a {
+    flex: 1;
+  }
+
+  summary {
+    width: 3.25rem;
+    height: 100%;
+    margin-left: -1px;
+    padding: 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Keeps the highlighted border above its neighbour's. */
+  .button:hover,
+  .button:focus-visible {
+    z-index: 1;
+  }
+
+  .button {
+    position: relative;
+  }
+
+  summary :global(svg) {
+    transition: rotate 0.25s var(--ease);
+  }
+
+  details[open] :global(summary svg) {
+    rotate: 180deg;
+  }
+
+  ul {
+    position: absolute;
+    z-index: 5;
+    inset: calc(100% + 0.5rem) 0 auto auto;
+    width: max(100%, 16rem);
+    padding: 0.375rem;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    scroll-margin-block: calc(var(--header) + 0.5rem) 1rem;
+  }
+
+  li a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+
+  li a:hover {
+    background: var(--bg-soft);
+  }
+
+  .format {
+    font: 400 var(--text-small) / 1 var(--mono);
+    color: var(--ink-soft);
+  }
+</style>

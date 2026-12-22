@@ -1,0 +1,20 @@
+---
+/** Small line icons, drawn on a 16 × 16 grid. */
+const paths = {
+  external: 'M5 3h8v8M13 3 3.5 12.5',
+  download: 'M8 2v8.5M4 7l4 4 4-4M2.5 14h11',
+  down: 'M8 2v11.5M3.5 9 8 13.5 12.5 9',
+  up: 'M8 14V2.5M3.5 7 8 2.5 12.5 7',
+  back: 'M14 8H2.5M7 3.5 2.5 8 7 12.5',
+  forward: 'M2 8h11.5M9 3.5 13.5 8 9 12.5',
+  open: 'M4 6.5 8 10.5l4-4',
+} as const;
+
+interface Props {
+  name: keyof typeof paths;
+}
+---
+
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+  <path d={paths[Astro.props.name]}></path>
+</svg>

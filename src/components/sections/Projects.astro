@@ -1,0 +1,128 @@
+---
+import type { Resume } from '../../data/resume.ts';
+import { getUi } from '../../i18n/index.ts';
+import Emblem from '../Emblem.astro';
+import ExternalLink from '../ExternalLink.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  resume: Resume;
+}
+
+const { resume } = Astro.props;
+const { projects } = getUi(resume.locale);
+---
+
+<section class="projects wrap" id="projects" aria-labelledby="projects-title">
+  <h2 class="section-title" id="projects-title" data-reveal>{projects.title}</h2>
+  <div class="grid">
+    {
+      resume.projects.map((project) => (
+        <article data-reveal>
+          <Emblem id={project.id} />
+          <div class="text">
+            <p class="kind">
+              {project.kind}, {project.year}
+            </p>
+            <h3>{project.name}</h3>
+            <p class="description">{project.description}</p>
+            <p>{project.detail}</p>
+            <h4 class="sr-only">{projects.technologies}</h4>
+            <ul>
+              {project.stack.map((name) => (
+                <li>{name}</li>
+              ))}
+            </ul>
+            {project.repository && (
+              <ExternalLink class="source" href={project.repository} locale={resume.locale}>
+                <span class="link">{projects.source}</span>
+                <span class="sr-only">{project.name}</span>
+                <Icon name="external" />
+              </ExternalLink>
+            )}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .projects {
+    padding-block: var(--section);
+  }
+
+  .grid {
+    display: grid;
+    gap: clamp(3.5rem, 6vw, 6rem) var(--gap);
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  article {
+    display: grid;
+    gap: 1.5rem var(--gap);
+    align-content: start;
+  }
+
+  article :global(.emblem) {
+    aspect-ratio: 3 / 2;
+  }
+
+  .text {
+    display: grid;
+    align-content: start;
+    max-width: 36rem;
+  }
+
+  .kind {
+    font-size: var(--text-note);
+    color: var(--ink-soft);
+  }
+
+  h3 {
+    margin-top: 0.25rem;
+    font: 400 clamp(1.75rem, 1.35rem + 1.2vw, 2.5rem) / 1.1 var(--serif-display);
+    letter-spacing: -0.022em;
+  }
+
+  .description {
+    margin-block: 0.75rem 1rem;
+    font-size: var(--text-large);
+    line-height: 1.4;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    margin-top: 1.25rem;
+    font: 400 var(--text-small) / 1.7 var(--mono);
+    color: var(--ink-soft);
+  }
+
+  .text :global(.source) {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  @media (min-width: 60rem) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+      column-gap: calc(2 * var(--gap));
+    }
+
+    /* The first project spans the page, picture next to text. */
+    article:first-child {
+      grid-column: 1 / -1;
+      grid-template-columns: 7fr 5fr;
+      column-gap: calc(2 * var(--gap));
+      align-items: end;
+    }
+  }
+</style>

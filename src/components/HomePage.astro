@@ -1,0 +1,50 @@
+---
+import { getResume } from '../data/resume.ts';
+import { getUi } from '../i18n/index.ts';
+import { localeCodes, type Locale } from '../i18n/locales.ts';
+import Base from '../layouts/Base.astro';
+import { homePath, socialImagePath } from '../lib/paths.ts';
+import { personSchema } from '../lib/seo.ts';
+import SectionRule from './SectionRule.astro';
+import About from './sections/About.astro';
+import Ai from './sections/Ai.astro';
+import Contact from './sections/Contact.astro';
+import Education from './sections/Education.astro';
+import Experience from './sections/Experience.astro';
+import Hero from './sections/Hero.astro';
+import Projects from './sections/Projects.astro';
+import ResumeFiles from './sections/ResumeFiles.astro';
+import Skills from './sections/Skills.astro';
+
+/** The home page in one language. */
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const resume = getResume(locale);
+const { meta } = getUi(locale);
+const alternates = Object.fromEntries(localeCodes.map((code) => [code, homePath(code)])) as Record<Locale, string>;
+const schema = personSchema(resume, {
+  url: new URL(homePath(locale), Astro.site).href,
+  title: meta.title,
+  image: new URL(socialImagePath(locale), Astro.site).href,
+});
+---
+
+<Base locale={locale} title={meta.title} description={meta.description} alternates={alternates} schema={schema} home>
+  <slot name="head" slot="head" />
+  <Hero resume={resume} />
+  <SectionRule from={0} at={0.12} />
+  <About resume={resume} />
+  <SectionRule from={0.12} at={0.28} />
+  <Experience resume={resume} />
+  <Ai resume={resume} />
+  <Skills resume={resume} />
+  <SectionRule from={0.52} at={0.68} />
+  <Projects resume={resume} />
+  <SectionRule from={0.68} at={0.84} />
+  <Education resume={resume} />
+  <ResumeFiles resume={resume} />
+  <Contact locale={locale} />
+</Base>

@@ -1,0 +1,158 @@
+---
+import { Picture } from 'astro:assets';
+import portrait from '../../assets/portrait.jpg';
+import type { Resume } from '../../data/resume.ts';
+import { getUi } from '../../i18n/index.ts';
+
+interface Props {
+  resume: Resume;
+}
+
+const { resume } = Astro.props;
+const { about } = getUi(resume.locale);
+---
+
+<section class="about wrap" id="about" aria-labelledby="about-title">
+  <div class="opening" data-reveal>
+    <h2 id="about-title">{about.title}</h2>
+    <p>{about.statement}</p>
+  </div>
+
+  <div class="portrait" data-reveal>
+    <Picture
+      src={portrait}
+      alt={about.portraitAlt}
+      formats={['avif']}
+      fallbackFormat="jpg"
+      widths={[400, 640, 900]}
+      sizes="(min-width: 60rem) 26rem, (min-width: 40rem) 40vw, 90vw"
+      quality={70}
+      loading="lazy"
+    />
+  </div>
+
+  <div class="text" data-reveal>
+    {about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    <dl>
+      <div>
+        <dt>{about.languages}</dt>
+        <dd>
+          {resume.languages.map((language) => (
+            <span>
+              {language.name}, {language.level}
+            </span>
+          ))}
+        </dd>
+      </div>
+      <div>
+        <dt>{about.interests}</dt>
+        <dd>{resume.interests}</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    gap: 2.5rem var(--gap);
+    padding-block: var(--section);
+  }
+
+  /* The heading runs into the opening sentence, as it would in print. */
+  .opening {
+    font: 400 var(--text-statement) / 1.16 var(--serif-display);
+    letter-spacing: -0.022em;
+    max-width: 24em;
+    text-wrap: pretty;
+  }
+
+  .opening h2,
+  .opening p {
+    display: inline;
+  }
+
+  .opening h2 {
+    font: inherit;
+    color: var(--ink-soft);
+  }
+
+  .opening h2::after {
+    content: '.';
+  }
+
+  .portrait {
+    background: var(--bg-soft);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .portrait :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+    /* Any photo takes on the warm black and white of the page. */
+    filter: grayscale(1) sepia(0.16) contrast(1.06) brightness(calc(1.04 - var(--dark) * 0.12));
+  }
+
+  .text {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    max-width: 38rem;
+  }
+
+  dl {
+    display: grid;
+    gap: 1.25rem var(--gap);
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-note);
+  }
+
+  dt {
+    color: var(--ink-soft);
+  }
+
+  dd span {
+    display: block;
+  }
+
+  @media (min-width: 40rem) {
+    .about {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      row-gap: clamp(3rem, 6vw, 5.5rem);
+    }
+
+    .opening {
+      grid-column: 1 / -1;
+    }
+
+    .portrait {
+      grid-column: 1 / span 5;
+    }
+
+    .text {
+      grid-column: 6 / -1;
+      padding-left: var(--gap);
+    }
+
+    dl {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .portrait {
+      grid-column: 1 / span 4;
+    }
+
+    .text {
+      grid-column: 6 / span 6;
+      padding-left: 0;
+      align-content: end;
+    }
+  }
+</style>

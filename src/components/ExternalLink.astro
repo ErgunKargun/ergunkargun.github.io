@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { getUi } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+
+/** A link to another site: opens in a new tab, and says so to screen readers. */
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  locale: Locale;
+}
+
+const { locale, ...attributes } = Astro.props;
+---
+
+<a target="_blank" rel="noopener noreferrer" {...attributes}><slot /> <span class="sr-only">{getUi(locale).controls.newTab}</span></a>

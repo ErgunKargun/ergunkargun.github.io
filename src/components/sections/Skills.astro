@@ -1,0 +1,106 @@
+---
+import type { Resume } from '../../data/resume.ts';
+import { getUi } from '../../i18n/index.ts';
+
+interface Props {
+  resume: Resume;
+}
+
+const { resume } = Astro.props;
+const { skills } = getUi(resume.locale);
+---
+
+<section class="skills wrap" id="skills" aria-labelledby="skills-title">
+  <header data-reveal>
+    <h2 class="section-title" id="skills-title">{skills.title}</h2>
+    <p>{skills.legend}</p>
+  </header>
+
+  <div class="groups">
+    {
+      resume.skillGroups.map((group) => (
+        <div class="group" data-reveal>
+          <h3>{group.label}</h3>
+          <ul>
+            {group.items.map((item) => (
+              <li class:list={{ core: item.core }}>{item.label}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .skills {
+    display: grid;
+    gap: 2.5rem var(--gap);
+    padding-block: var(--section);
+  }
+
+  header {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  header p {
+    max-width: 19rem;
+    font-size: var(--text-note);
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .group {
+    display: grid;
+    gap: 0.375rem var(--gap);
+    padding-block: 1.125rem 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  h3 {
+    font: 400 var(--text-note) / 1.5 var(--sans);
+    color: var(--ink-soft);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.28em;
+    font: 400 clamp(1.3125rem, 1.1rem + 0.75vw, 1.6875rem) / 1.36 var(--serif);
+    letter-spacing: -0.01em;
+  }
+
+  li {
+    color: var(--ink-soft);
+  }
+
+  li.core {
+    color: var(--ink);
+  }
+
+  li:not(:last-child)::after {
+    content: ',';
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 48rem) {
+    .group {
+      grid-template-columns: 1fr 2fr;
+      align-items: baseline;
+    }
+  }
+
+  @media (min-width: 70rem) {
+    .skills {
+      grid-template-columns: 4fr 8fr;
+    }
+
+    header {
+      position: sticky;
+      top: calc(var(--header) + 2.5rem);
+      align-self: start;
+    }
+  }
+</style>

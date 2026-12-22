@@ -1,0 +1,74 @@
+---
+import type { ProjectId } from '../data/facts.ts';
+import { drawEmblem } from '../lib/emblems.ts';
+
+interface Props {
+  id: ProjectId;
+}
+
+const rows = drawEmblem(Astro.props.id);
+---
+
+<div class="emblem" aria-hidden="true">
+  <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+    <path class="wires" d={rows.map((row) => `M-2000 ${row.y.toFixed(1)}H2400`).join('')}></path>
+    {
+      rows.map((row, index) => (
+        <g style={`--row:${index}`}>
+          {row.stretches.map((stretch) => (
+            <path class={stretch.tone} d={`M${stretch.x} ${row.y.toFixed(1)}h${stretch.width}`} />
+          ))}
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  .emblem {
+    overflow: hidden;
+    background: var(--bg-soft);
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .wires {
+    stroke: var(--line);
+    vector-effect: non-scaling-stroke;
+  }
+
+  g path {
+    stroke-width: 5.6px;
+  }
+
+  .ink {
+    stroke: var(--ink);
+  }
+
+  .faint {
+    stroke: var(--line-strong);
+  }
+
+  .accent {
+    stroke: var(--accent);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(article:hover) g {
+      animation: sway 0.9s calc(var(--row) * 18ms) cubic-bezier(0.3, 0, 0.2, 1);
+    }
+  }
+
+  @keyframes sway {
+    30% {
+      transform: translateX(14px);
+    }
+    65% {
+      transform: translateX(-5px);
+    }
+  }
+</style>

@@ -1,0 +1,143 @@
+---
+import { profile } from '../../data/facts.ts';
+import { getUi } from '../../i18n/index.ts';
+import type { Locale } from '../../i18n/locales.ts';
+import ExternalLink from '../ExternalLink.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { contact } = getUi(locale);
+
+/** A "<" of eleven rows, pointing at the invitation next to it. */
+const rows = Array.from({ length: 11 }, (_, index) => ({
+  y: index * 30 + 8,
+  x: Math.abs(index - 5) * 34,
+}));
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <svg viewBox="0 0 400 316" aria-hidden="true">
+    {
+      rows.map((row, index) => (
+        <g style={`--from-middle:${Math.abs(index - 5)}`}>
+          <path d={`M${row.x} ${row.y}h230`} />
+        </g>
+      ))
+    }
+  </svg>
+  <div class="wrap">
+    <h2 id="contact-title">{contact.title}</h2>
+    <p class="lead">{contact.text}</p>
+    {/* LinkedIn offers no address that opens a new message, so this leads to the profile. */}
+    <ExternalLink class="button" href={profile.links.linkedin} locale={locale} aria-describedby="contact-hint">
+      {contact.action}
+      <Icon name="external" />
+    </ExternalLink>
+    <p class="hint" id="contact-hint">{contact.hint}</p>
+  </div>
+</section>
+
+<style>
+  .contact {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--section);
+    background: var(--clay);
+    color: var(--on-clay);
+  }
+
+  .contact ::selection {
+    background: #242320;
+    color: #fff8f0;
+  }
+
+  .wrap {
+    position: relative;
+    display: grid;
+    justify-items: start;
+  }
+
+  h2 {
+    font: 400 clamp(3.25rem, 2rem + 7.6vw, 9.5rem) / 0.96 var(--serif-display);
+    letter-spacing: -0.04em;
+    margin-left: -0.03em;
+  }
+
+  .lead {
+    max-width: 22em;
+    margin-block: clamp(1.5rem, 3vw, 2.5rem) 2rem;
+  }
+
+  .contact :global(.button) {
+    border-color: var(--on-clay);
+    background: var(--on-clay);
+    color: #242320;
+  }
+
+  @media (hover: hover) {
+    .contact :global(.button:hover) {
+      border-color: #242320;
+      background: #242320;
+      color: var(--on-clay);
+    }
+  }
+
+  .contact :global(:focus-visible) {
+    outline-color: var(--on-clay);
+  }
+
+  .hint {
+    margin-top: 1rem;
+    font-size: var(--text-note);
+  }
+
+  svg {
+    max-width: none;
+    overflow: visible;
+  }
+
+  path {
+    stroke: var(--clay-shape);
+    stroke-width: 16px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    path {
+      transition: transform 0.6s calc(var(--from-middle) * 30ms) var(--ease);
+    }
+
+    /* The "<" leans towards the button while it is pointed at. */
+    .contact:has(:global(.button:hover)) path,
+    .contact:has(:global(.button:focus-visible)) path {
+      transform: translateX(-34px);
+    }
+  }
+
+  /* Beside the text where there is room for both, otherwise below it. */
+  @media (min-width: 60rem) {
+    svg {
+      position: absolute;
+      left: 62%;
+      top: 50%;
+      translate: 0 -50%;
+      height: 92%;
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .contact {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 3.5rem;
+    }
+
+    svg {
+      width: 68%;
+      align-self: end;
+    }
+  }
+</style>
