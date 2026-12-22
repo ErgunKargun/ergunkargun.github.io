@@ -27,8 +27,8 @@ export const profile = {
   },
 } as const;
 
-/** AI tools I actually use. Add one only once that is true. */
-export const aiTools = ['Claude', 'Claude Code', 'GitHub Copilot', 'ChatGPT Codex', 'Google Antigravity'] as const;
+/** AI tools I actually use. Add one only once that is true. The summary of the resume names them too. */
+export const aiTools = ['Claude Code', 'GitHub Copilot', 'OpenAI Codex', 'Google Antigravity'] as const;
 
 /**
  * Words inside the skill lists that are translated. Every language supplies its own
@@ -115,6 +115,7 @@ export const skillGroups = [
     id: 'tools',
     items: ['Agile / Scrum', 'Jira', 'Git', 'Maven', 'IntelliJ IDEA', 'Visual Studio', 'VS Code', 'Eclipse'],
   },
+  { id: 'ai', items: aiTools },
   { id: 'explored', items: [{ term: 'androidDevelopment' }, 'Web3', { term: 'smartContracts' }] },
 ] as const satisfies readonly SkillGroupFacts[];
 export type SkillGroupId = (typeof skillGroups)[number]['id'];

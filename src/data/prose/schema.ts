@@ -11,8 +11,8 @@ export interface ResumeProse {
   /** Title and employer in one natural phrase. */
   position: string;
   location: string;
-  /** Opening paragraph of the resume. */
-  summary: string;
+  /** Opening paragraph of the resume. `{aiTools}` stands for the list in `facts.ts`. */
+  summary: `${string}{aiTools}${string}`;
   roles: Record<RoleId, RoleProse>;
   skills: Record<SkillGroupId, string>;
   terms: Record<Term, string>;

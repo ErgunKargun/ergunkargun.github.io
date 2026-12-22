@@ -4,7 +4,7 @@ export const tr: ResumeProse = {
   position: 'Turkish Technology’de Senior Associate Developer',
   location: 'İstanbul, Türkiye',
   summary:
-    'Backend ve kurumsal yazılım geliştirmede on yılı aşkın deneyime sahip kıdemli yazılım geliştiriciyim; hâlen Turkish Technology’de Senior Associate Developer olarak çalışıyorum. Bankacılık (kredi tahsis, nakit yönetimi) ve havacılık alanlarında, ağırlıklı olarak Java ve Spring, C# ve .NET, Kafka, Couchbase ve ilişkisel veritabanlarıyla çalıştım. Yapay zekâ destekli araçları ve ajan tabanlı iş akışlarını günlük geliştirme sürecime katarak problem çözme, kod iyileştirme ve testi hızlandırıyor, mühendislik standartlarından ve insan denetiminden ödün vermiyorum.',
+    'Backend ve kurumsal yazılım geliştirmede on yılı aşkın deneyime sahip kıdemli yazılım geliştiriciyim; hâlen Turkish Technology’de Senior Associate Developer olarak çalışıyorum. Bankacılık (kredi tahsis, nakit yönetimi) ve havacılık alanlarında, ağırlıklı olarak Java ve Spring, C# ve .NET, Kafka, Couchbase ve ilişkisel veritabanlarıyla çalıştım. Yapay zekâ destekli kodlama araçlarını ({aiTools}) ve ajan tabanlı iş akışlarını günlük geliştirme sürecime katarak problem çözme, kod iyileştirme ve testi hızlandırıyor, mühendislik standartlarından ve insan denetiminden ödün vermiyorum.',
 
   roles: {
     turkishTechnology: {
@@ -67,6 +67,7 @@ export const tr: ResumeProse = {
     testing: 'Test ve API araçları',
     web: 'Web frontend',
     tools: 'Araçlar ve çalışma biçimi',
+    ai: 'Yapay zekâ araçları',
     explored: 'Ayrıca ilgilendiklerim',
   },
 

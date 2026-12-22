@@ -4,7 +4,7 @@ export const en: ResumeProse = {
   position: 'Senior Associate Developer at Turkish Technology',
   location: 'Istanbul, Türkiye',
   summary:
-    'Senior software developer with over a decade of experience in backend and enterprise software, currently Senior Associate Developer at Turkish Technology. Has worked in banking (credit underwriting, cash management) and aviation, mainly with Java and Spring, C# and .NET, Kafka, Couchbase and relational databases. Integrates AI-assisted engineering tools and agentic workflows into day-to-day development to speed up problem-solving, refactoring and testing, while keeping engineering standards and human oversight in place.',
+    'Senior software developer with over a decade of experience in backend and enterprise software, currently Senior Associate Developer at Turkish Technology. Has worked in banking (credit underwriting, cash management) and aviation, mainly with Java and Spring, C# and .NET, Kafka, Couchbase and relational databases. Integrates AI coding tools ({aiTools}) and agentic workflows into day-to-day development to speed up problem-solving, refactoring and testing, while keeping engineering standards and human oversight in place.',
 
   roles: {
     turkishTechnology: {
@@ -67,6 +67,7 @@ export const en: ResumeProse = {
     testing: 'Testing and API tools',
     web: 'Web frontend',
     tools: 'Tools and practices',
+    ai: 'AI coding tools',
     explored: 'Also explored',
   },
 

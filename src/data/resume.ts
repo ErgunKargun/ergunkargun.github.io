@@ -37,7 +37,7 @@ export function getResume(locale: Locale) {
     employer: profile.employer,
     position: text.position,
     location: text.location,
-    summary: text.summary,
+    summary: text.summary.replace('{aiTools}', aiTools.join(', ')),
     links: profile.links,
     updated: { iso: profile.updated, label: formatDay(profile.updated, locale) },
     careerStartYear: profile.careerStart.slice(0, 4),

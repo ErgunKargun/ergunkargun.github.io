@@ -171,7 +171,10 @@ for (const locale of localeCodes) {
     const text = plain((await page.locator('main').textContent())!);
     const facts = [
       ...resume.roles.flatMap((role) => [role.title, role.company, role.summary, ...role.highlights, ...role.stack]),
-      ...resume.skillGroups.flatMap((group) => [group.label, ...group.items.map((item) => item.label)]),
+      // The AI tools are not in the list of skills here but in their own section, see below.
+      ...resume.skillGroups
+        .filter(({ id }) => id !== 'ai')
+        .flatMap((group) => [group.label, ...group.items.map((item) => item.label)]),
       ...resume.projects.flatMap((project) => [project.name, project.description, ...project.stack]),
       ...resume.education.flatMap((entry) => [entry.school, entry.degree]),
       ...resume.ai.stages.flatMap((stage) => stage.items),

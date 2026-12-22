@@ -183,7 +183,8 @@ Skills are listed in `skillGroups` in `src/data/facts.ts`:
 - Names that also appear in the `stack` of a role stand out on the page by themselves.
 - A new group needs an `id` here and a heading under `skills` in both prose files.
 
-AI tools are listed separately, in `aiTools`.
+AI tools are listed once, in `aiTools`. The AI section, the summary and the skills of the resume
+take them from there.
 
 ### Projects and education
 

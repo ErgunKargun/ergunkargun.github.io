@@ -8,6 +8,9 @@ interface Props {
 
 const { resume } = Astro.props;
 const { skills } = getUi(resume.locale);
+
+/** On this page the AI tools have a section of their own. */
+const groups = resume.skillGroups.filter(({ id }) => id !== 'ai');
 ---
 
 <section class="skills wrap" id="skills" aria-labelledby="skills-title">
@@ -18,7 +21,7 @@ const { skills } = getUi(resume.locale);
 
   <div class="groups">
     {
-      resume.skillGroups.map((group) => (
+      groups.map((group) => (
         <div class="group" data-reveal>
           <h3>{group.label}</h3>
           <ul>
