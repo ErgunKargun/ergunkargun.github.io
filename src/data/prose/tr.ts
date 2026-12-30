@@ -111,7 +111,7 @@ export const tr: ResumeProse = {
       kind: 'Açık kaynak',
       description: 'Web sayfalarında çift tıkladığınız kelimenin anlamını gösteren ve kelimeyi defterinize kaydeden bir Chrome eklentisi.',
       detail:
-        'Bir yazıyı okurken sözlüğe bakmak için sekme değiştirmeniz gerekmez. Satır kelimeleri tarayıcıda saklar. Hesap açmadan defterinizi kullanabilir, dilerseniz üyelikle cihazlarınız arasında eşitleyebilirsiniz.',
+        'Satır kelimeleri tarayıcınızda saklar. Defterinizi hesap açmadan kullanabilirsiniz. Ücretli üyelikle okuduğunuz yazıları özetleyebilir ve defterinizi cihazlarınız arasında eşitleyebilirsiniz.',
     },
     courierTracker: {
       kind: 'Açık kaynak',

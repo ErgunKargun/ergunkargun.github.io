@@ -127,6 +127,7 @@ interface ProjectFacts {
   readonly stack: readonly string[];
   /** Public repository. Leave out when the code should not be linked. */
   readonly repository?: string;
+  readonly plansUrl?: string;
 }
 
 export const projects = [
@@ -151,6 +152,7 @@ export const projects = [
   },
   {
     id: 'satir',
+    plansUrl: 'https://line-server.ergunkargun.workers.dev',
     name: 'Satır',
     year: '2026',
     stack: ['TypeScript', 'WXT', 'IndexedDB', 'Cloudflare Workers'],

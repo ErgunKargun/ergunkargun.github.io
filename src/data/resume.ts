@@ -76,6 +76,7 @@ export function getResume(locale: Locale) {
       name: text.projects[project.id].name ?? ('name' in project ? project.name : project.id),
       year: project.year,
       stack: project.stack,
+      plansUrl: 'plansUrl' in project ? `${project.plansUrl}/${locale}` : undefined,
       repository: 'repository' in project ? project.repository : undefined,
     })),
 

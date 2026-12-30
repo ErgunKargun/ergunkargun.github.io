@@ -66,3 +66,17 @@ test('a returning visitor gets the language and the theme of the last visit', as
   await expect(page).toHaveURL(/\/tr\/$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+
+for (const locale of localeCodes) {
+  test(`${locale} Satır links to local plans and source code`, async ({ page }) => {
+    await page.goto(`/${locale}/`);
+    const card = page.locator('#projects article').filter({ has: page.getByRole('heading', { name: 'Satır' }) });
+    await expect(card.getByRole('link', { name: getUi(locale).projects.subscribe })).toHaveAttribute(
+      'href', `https://line-server.ergunkargun.workers.dev/${locale}`,
+    );
+    await expect(card.getByRole('link', { name: getUi(locale).projects.source })).toHaveAttribute(
+      'href', 'https://github.com/ErgunKargun/line',
+    );
+    await expect(card).toContainText(locale === 'tr' ? 'yazıları özetleyebilir' : 'summarize articles');
+  });
+}

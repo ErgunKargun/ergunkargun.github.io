@@ -33,12 +33,23 @@ const { projects } = getUi(resume.locale);
                 <li>{name}</li>
               ))}
             </ul>
-            {project.repository && (
-              <ExternalLink class="source" href={project.repository} locale={resume.locale}>
-                <span class="link">{projects.source}</span>
-                <span class="sr-only">{project.name}</span>
-                <Icon name="external" />
-              </ExternalLink>
+            {(project.plansUrl || project.repository) && (
+              <div class="actions">
+                {project.plansUrl && (
+                  <ExternalLink href={project.plansUrl} locale={resume.locale}>
+                    <span class="link">{projects.subscribe}</span>
+                    <span class="sr-only">{project.name}</span>
+                    <Icon name="external" />
+                  </ExternalLink>
+                )}
+                {project.repository && (
+                  <ExternalLink href={project.repository} locale={resume.locale}>
+                    <span class="link">{projects.source}</span>
+                    <span class="sr-only">{project.name}</span>
+                    <Icon name="external" />
+                  </ExternalLink>
+                )}
+              </div>
             )}
           </div>
         </article>
@@ -100,13 +111,18 @@ const { projects } = getUi(resume.locale);
     color: var(--ink-soft);
   }
 
-  .text :global(.source) {
-    justify-self: start;
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .actions :global(a) {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    margin-top: 0.75rem;
     font-weight: 500;
     text-decoration: none;
   }

@@ -111,7 +111,7 @@ export const en: ResumeProse = {
       kind: 'Open source',
       description: 'A Chrome extension that shows the meaning of a word when you double-click it and saves it to your notebook.',
       detail:
-        'You can look up a word without switching tabs or losing your place. Satır stores your notebook in the browser, so you can use it without an account. An optional subscription keeps it in sync across devices.',
+        'Satır stores words in your browser, so you can use your notebook without an account. A paid subscription lets you summarize articles as you read and sync your notebook across devices.',
     },
     courierTracker: {
       kind: 'Open source',
