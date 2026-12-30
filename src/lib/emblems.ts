@@ -80,7 +80,25 @@ const twoTexts: Shape = (_, row) => {
   ];
 };
 
+// The pages of an open notebook curve down towards the spine.
+const notebook: Shape = (y) => {
+  const pages: Stretch[] = [];
+  for (const side of [-1, 1]) {
+    const depth = Math.max(0, Math.abs(y) - 0.75);
+    const inset = 1.65 * Math.sqrt(Math.min(1, depth / 0.4));
+    const inner = 0.06 + (y < 0 ? inset : 0);
+    const outer = 1.7 - (y > 0 ? inset : 0);
+    if (outer > inner) {
+      pages.push(side < 0
+        ? { from: -outer, to: -inner, tone: 'ink' }
+        : { from: inner, to: outer, tone: 'accent' });
+    }
+  }
+  return pages;
+};
+
 export const emblems: Record<ProjectId, Shape> = {
+  satir: notebook,
   courierTracker: geofence,
   solutionCube: cube,
   website: twoTexts,

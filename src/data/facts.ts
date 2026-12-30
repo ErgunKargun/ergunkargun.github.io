@@ -149,6 +149,13 @@ export const projects = [
     stack: ['Claude Code', 'Astro', 'TypeScript', 'Playwright', 'GitHub Actions'],
     repository: 'https://github.com/ErgunKargun/ergunkargun.github.io',
   },
+  {
+    id: 'satir',
+    name: 'Satır',
+    year: '2026',
+    stack: ['TypeScript', 'WXT', 'IndexedDB', 'Cloudflare Workers'],
+    repository: 'https://github.com/ErgunKargun/line',
+  },
 ] as const satisfies readonly ProjectFacts[];
 export type ProjectId = (typeof projects)[number]['id'];
 

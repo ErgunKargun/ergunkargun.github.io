@@ -107,6 +107,12 @@ export const tr: ResumeProse = {
   },
 
   projects: {
+    satir: {
+      kind: 'Açık kaynak',
+      description: 'Web sayfalarında çift tıkladığınız kelimenin anlamını gösteren ve kelimeyi defterinize kaydeden bir Chrome eklentisi.',
+      detail:
+        'Bir yazıyı okurken sözlüğe bakmak için sekme değiştirmeniz gerekmez. Satır kelimeleri tarayıcıda saklar. Hesap açmadan defterinizi kullanabilir, dilerseniz üyelikle cihazlarınız arasında eşitleyebilirsiniz.',
+    },
     courierTracker: {
       kind: 'Açık kaynak',
       description: 'Hareket hâlindeki kuryeleri izleyen ve bir mağazaya vardıklarında bunu kaydeden bir REST API.',

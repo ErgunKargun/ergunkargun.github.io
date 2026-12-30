@@ -117,8 +117,9 @@ const { projects } = getUi(resume.locale);
       column-gap: calc(2 * var(--gap));
     }
 
-    /* The first project spans the page, picture next to text. */
-    article:first-child {
+    /* The first and any unpaired last project span the page, picture next to text. */
+    article:first-child,
+    article:last-child:nth-child(even) {
       grid-column: 1 / -1;
       grid-template-columns: 7fr 5fr;
       column-gap: calc(2 * var(--gap));

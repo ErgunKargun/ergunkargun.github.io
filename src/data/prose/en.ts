@@ -107,6 +107,12 @@ export const en: ResumeProse = {
   },
 
   projects: {
+    satir: {
+      kind: 'Open source',
+      description: 'A Chrome extension that shows the meaning of a word when you double-click it and saves it to your notebook.',
+      detail:
+        'You can look up a word without switching tabs or losing your place. Satır stores your notebook in the browser, so you can use it without an account. An optional subscription keeps it in sync across devices.',
+    },
     courierTracker: {
       kind: 'Open source',
       description: 'A REST API that follows couriers on the move and records when they arrive at a store.',
