@@ -94,7 +94,7 @@ export const tr: UiText = {
 
   projects: {
     title: 'Projeler',
-    subscribe: 'Üyelik satın al',
+    subscribe: 'Üyelik seçenekleri',
     source: 'Kaynak kod',
     technologies: 'Kullanılanlar',
   },

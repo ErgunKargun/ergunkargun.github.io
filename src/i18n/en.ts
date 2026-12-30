@@ -97,7 +97,7 @@ export const en = {
 
   projects: {
     title: 'Projects',
-    subscribe: 'Subscribe',
+    subscribe: 'View plans',
     source: 'Source code',
     technologies: 'Built with',
   },
