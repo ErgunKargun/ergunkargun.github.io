@@ -29,8 +29,9 @@ for (const locale of localeCodes) {
     await expect(page.locator('#projects h2')).toBeInViewport();
   });
 
-  test(`${locale}: LinkedIn and GitHub open safely in a new tab`, async ({ page }) => {
+  test(`${locale}: external links open safely in a new tab`, async ({ page }) => {
     await page.goto(`/${locale}/`);
+    const allowed = [...external, `https://line-server.ergunkargun.workers.dev/${locale}`];
     const targets = await page.locator('a[href^="http"]').evaluateAll((links) =>
       (links as HTMLAnchorElement[]).map(({ href, target, rel, textContent }) => ({ href, target, rel, textContent })),
     );
@@ -39,7 +40,7 @@ for (const locale of localeCodes) {
       expect(target, href).toBe('_blank');
       expect(rel, href).toContain('noopener');
       expect(textContent, href).toContain(getUi(locale).controls.newTab);
-      expect(external).toContain(href);
+      expect(allowed).toContain(href);
     }
     for (const part of ['.hero', '#contact', 'footer', '#menu']) {
       await expect(page.locator(`${part} a[href="${profile.links.linkedin}"]`)).toHaveCount(1);
